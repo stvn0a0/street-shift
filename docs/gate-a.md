@@ -53,3 +53,12 @@ Left 2022, right 2024, moved back by the measured shift. Picked by a fixed rule,
 - **RAFT misled in the same way.** It beat our matcher on Laguna Beach and lost clearly on the four test areas.
 - **Hindsight, not a verdict** (worked out after the result): each network run is 9 to 10% better than the trees on these areas, and 10 to 12% on sliding ground, with every interval above zero. Seeing the photos seems to help on unfamiliar hills. Averaging the three runs gives 18.7%, no better than one run.
 - Every method does worst in Malibu, where even perfect knowledge leaves 1.14 m.
+
+## The one retry: rules written before training
+
+I chose on 2026-12-22 to retry with the network.
+
+- **What changes, and why:** the network becomes the model being judged, because the photos seem to help on unfamiliar hills. It trains on ten areas instead of six, by adding the four used test areas, because one more kind of hill is what it lacked. Network, settings, 8 passes, and random seeds 0, 1 and 2 stay the same.
+- **Which run is judged:** the one with the lowest loss on Laguna Beach. The other two are reported without a vote. Trees and all five simple rules are refitted on the same ten areas.
+- **Pass:** the same as before. At least 20% better than the best simple rule on both spare areas together (Thousand Oaks hills and Santa Cruz foothills), with the 95% interval above zero.
+- **Scored once.** The spare areas are downloaded only after the trained networks are frozen. If this misses, the best simple rule becomes the product, as the plan says.

@@ -47,19 +47,12 @@ def examples(tables: list, risk: np.ndarray, miss: np.ndarray, out: Path) -> Non
     Image.fromarray(np.vstack(rows)).resize((264 * 3, 384 * 3), Image.Resampling.NEAREST).save(out)
 
 
-if __name__ == "__main__":
-    names = sys.argv[1:]
-    columns = join(training_tables(TRAIN))
-    rules = {name: make().fit(columns) for name, make in RIVALS.items()}
-    trees = Trees().fit(columns)
-    mark = hashlib.sha256(trees.risk(scoring_table("Laguna Beach hills")).round(6).tobytes()).hexdigest()[:16]
-    print("trees fingerprint", mark)
-    models = {"trees": trees} | {f"network {p.stem[4:]}": NetJudge(p) for p in sorted(RUNS.glob("seed*.pt"))}
-
+def report(names, rules: dict, models: dict, entry: str, picture: Path) -> None:
+    """Every table of the real test. Only the entry decides."""
     tables = [scoring_table(n) for n in names]
     results, miss, answers = show("ALL AREAS, the deciding table", tables, rules, models)
-    print(f"\nVERDICT (trees): {'PASS' if results['trees'].passed else 'MISS'}")
-    examples(tables, answers["trees"], miss, Path("runs") / "gate_a_examples.png")
+    print(f"\nVERDICT ({entry}): {'PASS' if results[entry].passed else 'MISS'}")
+    examples(tables, answers[entry], miss, picture)
     for n, t in zip(names, tables):
         show(n, [t], rules, models, n_boot=300)
     bent = [build(BY_NAME[n], YEARS, 2, 1.0, SEED) for n in names]
@@ -75,3 +68,14 @@ if __name__ == "__main__":
         for name in ("ours", *others[0]):
             e = ours if name == "ours" else np.concatenate([o[name] for o in others])
             print(f"  {title:10s} {name:18s} {np.median(e):.2f} m  {np.percentile(e, 90):.2f} m  {np.mean(e > 1):.0%}", flush=True)
+
+
+if __name__ == "__main__":
+    names = sys.argv[1:]
+    columns = join(training_tables(TRAIN))
+    rules = {name: make().fit(columns) for name, make in RIVALS.items()}
+    trees = Trees().fit(columns)
+    mark = hashlib.sha256(trees.risk(scoring_table("Laguna Beach hills")).round(6).tobytes()).hexdigest()[:16]
+    print("trees fingerprint", mark)
+    models = {"trees": trees} | {f"network {p.stem[4:]}": NetJudge(p) for p in sorted(RUNS.glob("seed*.pt"))}
+    report(names, rules, models, "trees", Path("runs") / "gate_a_examples.png")
