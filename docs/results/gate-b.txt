@@ -1,0 +1,22 @@
+## neighbors, scale 1.09
+inside 76.86% (95% interval 73.3% to 80.1%), answers 59.1%
+VERDICT: MISS
+
+  Malibu hills           inside 51.0% | answers 53.5% | middle bar 0.75 m east-west, 0.41 m north-south | answers over 3 m off 0.7% | refused, though under 1 m off 29%
+  La Canada foothills    inside 77.3% | answers 53.0% | middle bar 0.90 m east-west, 0.45 m north-south | answers over 3 m off 0.6% | refused, though under 1 m off 43%
+  San Clemente           inside 89.0% | answers 59.9% | middle bar 0.90 m east-west, 0.45 m north-south | answers over 3 m off 0.1% | refused, though under 1 m off 51%
+  Pacifica               inside 85.5% | answers 69.4% | middle bar 0.70 m east-west, 0.39 m north-south | answers over 3 m off 0.0% | refused, though under 1 m off 44%
+
+By kind of ground
+  stretched              inside 76.7% | answers 52.9%
+  stretched and sliding  inside 77.9% | answers 52.6%
+  sliding                inside 74.0% | answers 68.2%
+  plain                  inside 79.2% | answers 62.2%
+
+Of 144 squares of 500 m with 50 or more answers, 47% have under 80% inside
+Why it refused: neighbors disagree 4%, the model isn't confident here 84%, two positions score almost the same 12%
+
+Every rule with its own scale, no vote
+  peak       scale 1.04 | inside 76.3% | answers 49.3% | worst area 62.2%
+  neighbors  scale 1.09 | inside 76.9% | answers 59.1% | worst area 51.0%
+  logistic   scale 1.16 | inside 79.1% | answers 54.4% | worst area 58.3%

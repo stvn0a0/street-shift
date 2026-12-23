@@ -1,0 +1,6 @@
+Laguna Beach hills: 5776 patches, 100.000% within 0.05 pixel, largest gap among those 0.0000 pixel, ratio within 0.00%, score map within 0.00000
+Ventura hills: 5776 patches, 100.000% within 0.05 pixel, largest gap among those 0.0012 pixel, ratio within 0.00%, score map within 0.00000
+PASS
+C++, 1 thread: 7.25 s for 5776 patches
+C++, 8 threads: 1.59 s for 5776 patches
+PyTorch, graphics card: 0.10 s for 5776 patches

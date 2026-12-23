@@ -1,0 +1,1 @@
+Edge, window 492 pixels wide, 50 patches: largest shift gap 6.0e-06 pixel, largest ratio gap 3.3e-07
