@@ -16,4 +16,4 @@
 - Moving a picture only turns its waves. That's the whole trick.
 - Two versions that agree can still share a mistake. The known-shift tests check the answer itself.
 
-**Try it.** In `core/match.cpp`, change the exponent `0.6f` to `0.0f` (no toning down). Run `pytest tests/test_fast.py`. Which test breaks, and why does toning down strong waves help?
+**Try it.** In `core/match.cpp`, change the exponent `0.6f` to `0.5f` and run `pytest tests/test_fast.py`. The known-shift test still passes. Which one breaks, and why is it worth having both kinds of test?

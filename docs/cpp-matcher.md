@@ -1,6 +1,6 @@
 # The C++ matcher
 
-**It gives the same answers as the Python version.** All 11,552 patches of two real areas agree within 0.05 pixel. The largest gap is 0.0012 pixel, under a millimeter on the ground. The line was 99.9%. Ventura is included because opposite sun makes it the hardest pair.
+**It gives the same answers as the Python version.** All 11,552 patches of two real areas agree within 0.05 pixel. The largest gap is 0.0012 pixel, under a millimeter on the ground. The line was 99.9%. Ventura is included because the sun is on opposite sides in its two photos, which makes matching hard.
 
 | Version, 5,776 patches | Time |
 |---|---|
@@ -17,4 +17,4 @@ One run each, on a shared PC. The graphics card is far faster, so C++ isn't here
 
 ## In a browser
 
-The same C++ becomes a 20 KB WebAssembly file (`web/match.mjs` loads it). On 50 real patches in Edge, shifts matched the PC version within 0.00001 pixel. It needs no permissions and its memory doesn't grow over 1,000 matches. Not checked yet: a real phone, and how long one match takes there. That belongs to the page (milestone 6). `web/check.html` is a bare test page.
+The same C++ becomes a 20 KB WebAssembly file (`web/match.mjs` loads it). On 50 real patches in Edge, shifts matched the PC version within 0.00001 pixel (`python -m eval.browser_check`, output in `docs/results/browser-check.txt`). It needs no permissions and its memory doesn't grow over 1,000 matches. Not checked yet: a real phone, and how long one match takes there. That belongs to the page (milestone 6). `web/check.html` is a bare test page.

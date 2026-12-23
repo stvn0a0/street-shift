@@ -49,3 +49,12 @@ def test_score_reads_pasted_text(tmp_path):
 def test_nothing_marked_is_an_error(tmp_path):
     with pytest.raises(ValueError, match="no answers"):
         score("hello", [])
+
+
+def test_the_rule_gets_the_same_number_of_trusts():
+    from eval.marking import same_count
+
+    key = [dict(miss_m=m) for m in (0.2, 0.4, 3.0, 5.0)]
+    assert same_count(np.array([0.1, 0.9, 0.5, 2.0]), {1: True, 2: True, 3: False, 4: False}) == "1T 2D 3T 4D"
+    assert same_count(np.array([0.1, 0.9, 0.5, 2.0]), {2: True, 4: False}) == "2T 4D"
+    assert score(same_count(np.array([0.1, 0.2, 0.5, 2.0]), {1: True, 2: False, 3: True, 4: False}), key)["right"] == 4

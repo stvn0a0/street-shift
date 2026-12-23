@@ -43,3 +43,30 @@ def test_agrees_on_made_up_ground():
     r = compare(a, b, x.ravel(), y.ravel())
     assert r["patches"] >= 200 and r["agree"] == 1.0, r["exceptions"]
     assert r["ratio_gap"] < 0.01
+
+
+@pytest.mark.parametrize("xs, ys", [([300] * 6, [300]), ([300], [300, 310]), ([[300]], [[300]])])
+def test_uneven_points_are_refused(xs, ys):
+    with pytest.raises(ValueError, match="one x and one y for every patch"):
+        match(ground(), ground(), xs, ys)
+
+
+@pytest.mark.parametrize("far", [2**31 + 300, float("nan")])
+def test_impossible_points_are_refused(far):
+    with pytest.raises(ValueError, match="patch reaches outside the photo"):
+        match(ground(), ground(), [far], [300])
+
+
+def test_first_use_from_many_threads_builds_once(monkeypatch):
+    """The library must be ready before the threads start, or they all build it at the same time."""
+    import threading
+
+    from core import build
+    from streetshift import fast
+
+    callers = []
+    monkeypatch.setattr(fast, "library", lambda: callers.append(threading.current_thread()) or build.library())
+    a, g = ground(), np.arange(64, 637, 32)
+    x, y = np.meshgrid(g, g)
+    match(a, a, x.ravel(), y.ravel())
+    assert callers and set(callers) == {threading.main_thread()}

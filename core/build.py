@@ -6,6 +6,7 @@ import hashlib
 import os
 import subprocess
 import sys
+import uuid
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -32,7 +33,7 @@ def build() -> tuple[Path, Path]:
 
 def compile_to(out: Path, extra: list[str]) -> None:
     OUT.mkdir(exist_ok=True)
-    half_done = out.with_stem(f"{out.stem}-{os.getpid()}")
+    half_done = out.with_stem(f"{out.stem}-{uuid.uuid4().hex[:8]}")
     cache = {f"ZIG_{k}_CACHE_DIR": str(OUT / "cache") for k in ("GLOBAL", "LOCAL")}
     done = subprocess.run([sys.executable, "-m", "ziglang", "c++", *FLAGS, "-o", str(half_done), *extra],
                           env={**os.environ, **cache}, capture_output=True, text=True)

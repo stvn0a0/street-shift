@@ -60,6 +60,13 @@ def score(text: str, key: list[dict]) -> dict:
                 good_trusted=sum(marks[n] and good[n] for n in marks), bad_trusted=sum(marks[n] and not good[n] for n in marks))
 
 
+def same_count(risk: np.ndarray, marks: dict[int, bool]) -> str:
+    """The rule's answers on the marked pairs if it trusts as many as the person did, safest first."""
+    pairs = sorted(marks)
+    safest = sorted(pairs, key=lambda n: risk[n - 1])[: sum(marks.values())]
+    return " ".join(f"{n}{'T' if n in safest else 'D'}" for n in pairs)
+
+
 if __name__ == "__main__":
     from eval.set_bars import fitted_rules
     from streetshift.areas import AREAS
@@ -74,6 +81,9 @@ if __name__ == "__main__":
         key, choice = json.loads(KEY.read_text()), json.loads(Path("docs/results/bars-repaired.json").read_text())
         rule = fitted_rules()[0][choice["rule"]]
         said = {n: answer(t, rule, choice["scales"][choice["rule"]]).answered for n, t in zip(names, tables)}
-        print("you:     ", score(sys.argv[2], key))
-        done = read_answers(sys.argv[2])
-        print("the rule:", score(" ".join(f"{i}{'T' if said[k['area']][k['row']] else 'D'}" for i, k in enumerate(key, 1) if i in done), key))
+        risks = {n: rule.risk(t) for n, t in zip(names, tables)}
+        done = {n: m for n, m in read_answers(sys.argv[2]).items() if 1 <= n <= len(key)}
+        print("you:                                        ", score(sys.argv[2], key))
+        print("the rule, trusting as many pairs as you did:", score(same_count(np.array([risks[k["area"]][k["row"]] for k in key]), done), key))
+        print("the rule, as it answers or refuses:         ", score(" ".join(f"{i}{'T' if said[k['area']][k['row']] else 'D'}" for i, k in enumerate(key, 1) if i in done), key))
+        print("The rule's bars were set with these four areas included, which helps it a little.")
