@@ -1,0 +1,33 @@
+
+still hills: 90th-percentile miss in meters among the most trusted share
+  fixed           1.73 (40%)    1.72 (60%)    1.73 (80%)
+  peak            0.92 (40%)    1.07 (60%)    1.25 (80%)
+  backward        1.27 (40%)    1.33 (60%)    1.41 (80%)
+  neighbors       0.78 (40%)    0.86 (60%)    1.05 (80%)
+  logistic        0.66 (40%)    0.79 (60%)    1.00 (80%)
+  trees           0.53 (40%)    0.66 (60%)    0.92 (80%)
+  network 0       0.52 (40%)    0.66 (60%)    0.91 (80%)
+  network 1       0.53 (40%)    0.66 (60%)    0.91 (80%)
+  network 2       0.53 (40%)    0.67 (60%)    0.93 (80%)
+  perfect         0.41 (40%)    0.59 (60%)    0.90 (80%)
+  trees: 15.9% better than logistic, 95% interval 12.6% to 18.9%
+  network 0: 16.3% better than logistic, 95% interval 13.6% to 18.9%
+  network 1: 16.8% better than logistic, 95% interval 13.5% to 19.6%
+  network 2: 15.3% better than logistic, 95% interval 12.8% to 17.7%
+  leading model: trees (middle network against trees: 0.5%, -1.1% to 2.5%)
+
+made-up sliding ground: 90th-percentile miss in meters among the most trusted share
+  fixed           1.71 (40%)    1.69 (60%)    1.70 (80%)
+  peak            0.92 (40%)    1.07 (60%)    1.25 (80%)
+  backward        1.28 (40%)    1.34 (60%)    1.43 (80%)
+  neighbors       0.78 (40%)    0.87 (60%)    1.05 (80%)
+  logistic        0.68 (40%)    0.80 (60%)    1.00 (80%)
+  trees           0.54 (40%)    0.68 (60%)    0.92 (80%)
+  network 0       0.53 (40%)    0.67 (60%)    0.90 (80%)
+  network 1       0.54 (40%)    0.67 (60%)    0.90 (80%)
+  network 2       0.55 (40%)    0.68 (60%)    0.91 (80%)
+  perfect         0.41 (40%)    0.59 (60%)    0.88 (80%)
+  trees: 14.1% better than logistic, 95% interval 11.1% to 17.5%
+  network 0: 15.5% better than logistic, 95% interval 13.0% to 18.9%
+  network 1: 15.9% better than logistic, 95% interval 12.4% to 19.1%
+  network 2: 14.0% better than logistic, 95% interval 11.1% to 16.6%

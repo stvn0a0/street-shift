@@ -19,7 +19,7 @@ NEAR = 3  # a rival peak must be further than this from the best one
 @dataclass
 class Matches:
     shift: np.ndarray  # (N, 2) pixels, east then south
-    ratio: np.ndarray  # (N,) best score over the best score elsewhere
+    ratio: np.ndarray  # (N,) best score over the best score elsewhere; 0 if a patch is blank and nothing was measured
     score_map: np.ndarray  # (N, 41, 41) scores around the best shift, best = 1
 
 
@@ -89,8 +89,9 @@ def match(a: np.ndarray, b: np.ndarray, xs, ys, batch: int = 512) -> Matches:
         second = inner.masked_fill(close, -torch.inf).amax((1, 2))
         around = score[n[:, None, None], py[:, None, None] + offs[None, :, None], px[:, None, None] + offs[None, None]]
         top = best.clamp_min(1e-12)
-        shifts.append(refine(cross, px - mid, py - mid).cpu())
-        ratios.append((best / torch.maximum(second, 0.01 * top)).cpu())
+        blank = best <= 1e-9
+        shifts.append(refine(cross, px - mid, py - mid).masked_fill(blank[:, None], 0).cpu())
+        ratios.append((best / torch.maximum(second, 0.01 * top)).masked_fill(blank, 0).cpu())
         maps.append((around / top[:, None, None]).clamp(-1, 1).cpu())
     if not shifts:
         return Matches(np.zeros((0, 2)), np.zeros(0), np.zeros((0, size, size), np.float32))

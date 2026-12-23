@@ -43,6 +43,11 @@ class Table:
         return len(self.x)
 
     @property
+    def blank(self) -> np.ndarray:
+        """Patches with nothing in them, so nothing was measured."""
+        return self.ratio == 0
+
+    @property
     def miss_m(self) -> np.ndarray:
         return np.hypot(*self.error_m.T)
 
@@ -91,18 +96,19 @@ def neighbor_gap(shift: np.ndarray, rows: int, cols: int) -> np.ndarray:
     enough = count >= 3
     middle[enough] = np.nanmedian(around[:, enough], axis=0)
     gap = np.hypot(*(shift.reshape(rows, cols, 2) - middle).transpose(2, 0, 1))
-    return np.where(enough, gap, LONELY).ravel()
+    return np.where(enough & np.isfinite(gap), gap, LONELY).ravel()
 
 
 def around_field(shift: np.ndarray, ratio: np.ndarray, rows: int, cols: int, which: np.ndarray) -> np.ndarray:
     """For each chosen patch, the 13 x 13 patches around it: extra move east and south (pixels, compared with
-    the patch itself), log peak ratio, and 1 where there is a patch at all."""
+    the patch itself), log peak ratio, and 1 where there is a patch with something in it."""
     side = 2 * REACH + 1
     grid = np.zeros((rows + 2 * REACH, cols + 2 * REACH, 4), np.float32)
     inner = grid[REACH : REACH + rows, REACH : REACH + cols]
     inner[..., :2] = shift.reshape(rows, cols, 2)
     inner[..., 2] = np.log(np.maximum(ratio, 0.05)).reshape(rows, cols)
     inner[..., 3] = 1
+    inner[ratio.reshape(rows, cols) == 0] = 0
     r, c = np.divmod(which, cols)
     steps = np.arange(side)
     out = grid[(r[:, None] + steps)[:, :, None], (c[:, None] + steps)[:, None, :]]
@@ -140,7 +146,7 @@ def measure(pair: Added, ok: np.ndarray, plane: np.ndarray, name: str) -> Table:
     to = np.rint(m.shift).astype(int)
     back = match(pair.b, pair.a, x + to[:, 0], y + to[:, 1]).shift
     back_px = np.hypot(*(m.shift + back).T)
-    gap = neighbor_gap(m.shift, rows, cols)
+    gap = neighbor_gap(np.where(m.ratio[:, None] > 0, m.shift, np.nan), rows, cols)
     true = pair.true_shift(x, y)
     keep = ok[y, x] & np.isfinite(true).all(1)
     x, y, to = x[keep], y[keep], to[keep]

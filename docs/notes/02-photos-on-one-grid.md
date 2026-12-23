@@ -4,7 +4,7 @@
 
 **What could go wrong.** If one file's grid were off by a third of a pixel, we'd have to resample it, which blurs it and adds a fake shift. The code refuses instead ("photo grids differ").
 
-**Still ground.** Our right answers assume the hills didn't move. So we drop mapped landslides plus 50 m, and anything 8 m above sea level or lower. The state's landslide map shows none in two areas, which may only mean nobody mapped them.
+**Still ground.** Our right answers assume the hills didn't move. So we drop mapped landslides plus 50 m, and anything 8 m above sea level or lower. The state's landslide map shows none in 8 of the 13 areas we ended up using, which may only mean nobody mapped them.
 
 **Remember**
 - Paste, never resample, unless you mean to.

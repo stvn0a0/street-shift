@@ -1,0 +1,9 @@
+method             keep 40%  keep 60%  keep 80%  keep 100%   (90th-percentile miss, m)
+fixed                  1.73      1.72      1.73      1.74
+peak                   0.92      1.07      1.25      1.74
+backward               1.27      1.33      1.41      1.74
+neighbors              0.78      0.86      1.05      1.74
+logistic               0.76      0.88      1.06      1.74
+network seed 0         0.74      0.85      1.06      1.74
+network seed 1         0.74      0.86      1.05      1.74
+network seed 2         0.76      0.87      1.06      1.74

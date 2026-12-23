@@ -94,7 +94,7 @@ class NetJudge:
         return log_scales(self.net, t).exp().cpu().numpy()
 
     def risk(self, t: Table) -> np.ndarray:
-        return np.hypot(*self.scales(t).T)
+        return np.where(t.blank, np.inf, np.hypot(*self.scales(t).T))
 
     def bars(self, t: Table) -> np.ndarray:
-        return T90 * self.scales(t)
+        return np.where(t.blank[:, None], np.inf, T90 * self.scales(t))

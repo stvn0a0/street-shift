@@ -10,6 +10,8 @@
 
 **An error you can't see.** One match had both photos lined up neatly and was still 8 m off, because the photos disagree about where that hillside is. No judge that sees only the patch can catch that.
 
+**Why did the network win at all?** The easy story was "it looks at the photos". A reviewer painted the photos gray and the score didn't change. The network was using the detailed map of how the neighbors moved. **To learn what a model uses, take it away and score again.**
+
 **Remember**
 - Thousands of matches from one place are not thousands of independent tests.
 - Set the line first, score once, report the miss.
