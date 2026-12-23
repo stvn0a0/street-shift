@@ -11,3 +11,5 @@ Burbank foothills, Escondido hills and Danville hills, never used before. The sl
 - given for at least 40% of patches on average
 
 There is no top limit, because these bars are known to be wide for one direction. Command, run once: `python -m eval.slide_check`
+
+**Result: PASS.** 99.1% right on average (98.7, 99.5 and 99.1%), with 90.8% of patches answered. The middle bar was 0.67 to 0.78 m each way, against a middle error of 0.13 to 0.19 m, so these bars are several times wider than they need to be on hills like these. (`results/slide-check.txt`)
