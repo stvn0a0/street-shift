@@ -1,0 +1,87 @@
+"""Give two real photos a known extra shift, so the right answer is known."""
+
+from collections.abc import Callable
+from dataclasses import dataclass
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+
+LIMIT = 16.0  # pixels, each direction
+CELL = 512
+STRETCH, TURN, OFFSET = 0.01, np.radians(1.0), 4.0
+
+
+def device() -> str:
+    return "cuda" if torch.cuda.is_available() else "cpu"
+
+
+@torch.no_grad()
+def warp(img: np.ndarray, field: Callable) -> np.ndarray:
+    """Move what is in img by field(x, y) pixels (+x east, +y south)."""
+    dev = device()
+    h, w = img.shape
+    src = torch.as_tensor(img, dtype=torch.float32, device=dev)[None, None]
+    y, x = torch.meshgrid(torch.arange(h, device=dev, dtype=torch.float32),
+                          torch.arange(w, device=dev, dtype=torch.float32), indexing="ij")
+    dx, dy = field(x, y)
+    at = torch.stack([(x - dx) * 2 / (w - 1) - 1, (y - dy) * 2 / (h - 1) - 1], -1)[None]
+    return F.grid_sample(src, at, mode="bicubic", padding_mode="border", align_corners=True)[0, 0].cpu().numpy()
+
+
+@dataclass
+class Added:
+    a: np.ndarray
+    b: np.ndarray
+    moved: str  # which photo got the big move
+    true_shift: Callable[[np.ndarray, np.ndarray], np.ndarray]
+
+
+def cell_field(base, shape, rng, deform):
+    """The move at each point of photo b: one base shift, plus each cell's own stretch, turn and offset."""
+    rows, cols = shape[0] // CELL + 1, shape[1] // CELL + 1
+    k = 1.0 if deform else 0.0
+    m = rng.uniform(-STRETCH, STRETCH, (rows, cols, 2)) * k
+    t = rng.uniform(-TURN, TURN, (rows, cols)) * k
+    o = rng.uniform(-OFFSET, OFFSET, (rows, cols, 2)) * k
+
+    def field(x, y):
+        torchy = torch.is_tensor(x)
+        lib = torch if torchy else np
+        put = (lambda v: torch.as_tensor(v, dtype=x.dtype, device=x.device)) if torchy else np.asarray
+        c = lib.clip(lib.floor(x / CELL), 0, cols - 1)
+        r = lib.clip(lib.floor(y / CELL), 0, rows - 1)
+        ci, ri = (c.long(), r.long()) if torchy else (c.astype(int), r.astype(int))
+        u, v = x - (c + 0.5) * CELL, y - (r + 0.5) * CELL
+        mm, tt, oo = put(m)[ri, ci], put(t)[ri, ci], put(o)[ri, ci]
+        return (base[0] + oo[..., 0] + mm[..., 0] * u - tt * v,
+                base[1] + oo[..., 1] + mm[..., 1] * v + tt * u)
+
+    return field
+
+
+def add_shift(a: np.ndarray, b: np.ndarray, seed: int, deform: bool) -> Added:
+    rng = np.random.default_rng(seed)
+    total = rng.uniform(-LIMIT, LIMIT, 2)
+    small = rng.uniform(-0.5, 0.5, 2)
+    moved = "ab"[rng.integers(2)]
+    shift_a, shift_b = (small + total, small) if moved == "a" else (small, small + total)
+    field_b = cell_field(shift_b, a.shape, rng, deform)
+
+    def true_shift(xs, ys) -> np.ndarray:
+        """Where ground seen at (xs, ys) in photo a went in photo b. NaN if too far, or lost in a crack."""
+        x, y = np.asarray(xs, float), np.asarray(ys, float)
+        px, py = x + total[0], y + total[1]
+        for _ in range(12):
+            dx, dy = field_b(px, py)
+            nx, ny = x - shift_a[0] + dx, y - shift_a[1] + dy
+            step = np.hypot(nx - px, ny - py)
+            px, py = nx, ny
+        out = np.stack([px - x, py - y], 1)
+        out[(step > 0.01) | (np.abs(out) > LIMIT).any(1)] = np.nan
+        return out
+
+    def flat(x, y):
+        return torch.full_like(x, shift_a[0]), torch.full_like(y, shift_a[1])
+
+    return Added(warp(a, flat), warp(b, field_b), moved, true_shift)
