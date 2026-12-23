@@ -3,3 +3,6 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+# Without no-transform, Cloudflare adds its visitor counter to the page.
+/
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
