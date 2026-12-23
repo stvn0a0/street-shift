@@ -1,0 +1,36 @@
+Quick tries before milestone 4 was planned. They steer the plan and prove nothing. No survey marker was used.
+
+== python -m eval.looks.slide_wide
+(8000, 9333)
+still ground to 400 m: 1982 patches, width 3.2 (usual 3.2), right at usual 92.4%, still answered 55%
+   complex  2851 patches | stretch max 2.3, 90% 1.9 | answered 22% | answered patches seen moving over 1 m 495 | median bars there [1.2  0.61]
+   rpv1     1850 patches | stretch max 2.3, 90% 1.8 | answered 21% | answered patches seen moving over 1 m 279 | median bars there [1.19 0.6 ]
+   rpv2      164 patches | stretch max 2.3, 90% 2.1 | answered 42% | answered patches seen moving over 1 m 45 | median bars there [1.21 0.62]
+   all      3059 patches | stretch max 2.3, 90% 1.9 | answered 24% | answered patches seen moving over 1 m 537 | median bars there [1.18 0.6 ]
+still ground to 800 m: 4391 patches, width 3.2 (usual 3.2), right at usual 93.2%, still answered 49%
+   complex  2851 patches | stretch max 2.3, 90% 1.9 | answered 22% | answered patches seen moving over 1 m 480 | median bars there [1.2  0.61]
+   rpv1     1850 patches | stretch max 2.3, 90% 1.8 | answered 21% | answered patches seen moving over 1 m 262 | median bars there [1.19 0.6 ]
+   rpv2      164 patches | stretch max 2.3, 90% 2.1 | answered 42% | answered patches seen moving over 1 m 50 | median bars there [1.21 0.62]
+   all      3059 patches | stretch max 2.3, 90% 1.9 | answered 24% | answered patches seen moving over 1 m 514 | median bars there [1.18 0.6 ]
+still ground to 1500 m: 8441 patches, width 3.2 (usual 3.2), right at usual 93.7%, still answered 46%
+   complex  2851 patches | stretch max 2.3, 90% 2.1 | answered 22% | answered patches seen moving over 1 m 460 | median bars there [1.2  0.61]
+   rpv1     1850 patches | stretch max 2.5, 90% 2.1 | answered 21% | answered patches seen moving over 1 m 256 | median bars there [1.19 0.6 ]
+   rpv2      164 patches | stretch max 2.3, 90% 2.1 | answered 42% | answered patches seen moving over 1 m 53 | median bars there [1.21 0.62]
+   all      3059 patches | stretch max 2.5, 90% 2.1 | answered 24% | answered patches seen moving over 1 m 492 | median bars there [1.18 0.6 ]
+still ground to 9999 m: 11946 patches, width 3.2 (usual 3.2), right at usual 94.5%, still answered 45%
+   complex  2851 patches | stretch max 2.4, 90% 2.2 | answered 22% | answered patches seen moving over 1 m 449 | median bars there [1.2  0.61]
+   rpv1     1850 patches | stretch max 2.5, 90% 2.2 | answered 21% | answered patches seen moving over 1 m 252 | median bars there [1.19 0.6 ]
+   rpv2      164 patches | stretch max 2.3, 90% 2.2 | answered 42% | answered patches seen moving over 1 m 47 | median bars there [1.21 0.62]
+   all      3059 patches | stretch max 2.5, 90% 2.2 | answered 24% | answered patches seen moving over 1 m 480 | median bars there [1.18 0.6 ]
+
+== python -m eval.looks.more_answers
+slide bars at usual width, middle and quarter to three quarters: E [ 1.16  1.57  2.44  4.66 10.62] S [0.6  0.68 0.89 1.51 3.82]
+both ways, bars up to 1.5 m        slide answered 22% | old hills right 89.8%, 13/15 over 80%, answered 41% | new right 96.4%, 12/12, answered 54%
+both ways, bars up to 2 m          slide answered 40% | old hills right 90.4%, 14/15 over 80%, answered 56% | new right 96.4%, 12/12, answered 66%
+both ways, bars up to 2.5 m        slide answered 51% | old hills right 90.4%, 14/15 over 80%, answered 64% | new right 96.4%, 12/12, answered 73%
+both ways, bars up to 3 m          slide answered 60% | old hills right 90.3%, 13/15 over 80%, answered 70% | new right 96.3%, 12/12, answered 77%
+both ways, bars up to 4 m          slide answered 71% | old hills right 90.1%, 13/15 over 80%, answered 77% | new right 96.2%, 12/12, answered 82%
+north-south only, up to 0.75 m     slide answered 37% | old hills right 98.3%, 15/15 over 80%, answered 40% | new right 99.0%, 12/12, answered 58%
+north-south only, up to 1 m        slide answered 57% | old hills right 98.0%, 15/15 over 80%, answered 64% | new right 98.8%, 12/12, answered 74%
+north-south only, up to 1.5 m      slide answered 75% | old hills right 97.6%, 15/15 over 80%, answered 78% | new right 98.4%, 12/12, answered 83%
+north-south only, up to 2 m        slide answered 81% | old hills right 97.3%, 15/15 over 80%, answered 82% | new right 98.1%, 12/12, answered 86%
