@@ -29,8 +29,8 @@ def gate(miss: np.ndarray, block: np.ndarray, rivals: dict[str, np.ndarray], net
     """Compare risks on the same matches. Whole 500 m blocks are redrawn, because neighbors fail together."""
     scores = {name: p90_kept(miss, risk) for name, risk in rivals.items()}
     rival = min(scores, key=scores.get)  # picked on the scoring areas themselves: the harder choice for us
-    scores["network"] = p90_kept(miss, network)
-    gain = 1 - scores["network"] / scores[rival]
+    scores["model"] = p90_kept(miss, network)
+    gain = 1 - scores["model"] / scores[rival]
     names, which = np.unique(block, return_inverse=True)
     members = [np.flatnonzero(which == i) for i in range(len(names))]
     rng, gains = np.random.default_rng(seed), []
