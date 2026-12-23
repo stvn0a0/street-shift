@@ -1,4 +1,4 @@
-"""Download areas: python -m streetshift.get "Topanga" "Hollywood Hills" """
+"""Download areas: python -m streetshift.get "Topanga" "Hollywood Hills", or --new for the 12 new hills (2022 and 2024 only)"""
 
 import json
 import sys
@@ -12,7 +12,7 @@ YEARS = (2020, 2022, 2024)
 CONNECTIONS = 6
 
 
-def main(names: list[str]) -> None:
+def main(names: list[str], years=YEARS) -> None:
     areas = [a for a in AREAS if a.name in names]
     if len(areas) != len(names):
         raise SystemExit(f"unknown area in {names}")
@@ -29,8 +29,11 @@ def main(names: list[str]) -> None:
         print(area.name, year, note["dates"], len(note["files"]), "files, filled", note["filled"], flag, flush=True)
 
     with ThreadPoolExecutor(CONNECTIONS) as pool:
-        list(pool.map(one, [(a, y) for a in areas for y in YEARS]))
+        list(pool.map(one, [(a, y) for a in areas for y in years]))
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    if sys.argv[1:] == ["--new"]:
+        main([a.name for a in AREAS if a.split == "new"], (2022, 2024))
+    else:
+        main(sys.argv[1:])

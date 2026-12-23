@@ -19,3 +19,17 @@ If it misses, I stop and show you before downloading anything. A pass here is a 
 
 A hill where the tool refuses everything counts as under 80% and is left out of the average for "right", but counts as 0% answered.
 
+
+## The go-on check: a narrow pass
+
+89.9% right on average, 13 of 15 hills at 80% or more (13 needed), 41.1% of patches answered (40% needed). On the same squares, the usual bars alone had 86.2% right and 11 of 15 hills, and version 1's repaired bars 83.4% and 10 of 15. So the check on still ground helps, at the cost of about four points of answers. (`python -m eval.gate_b2 old`, output in `results/gate-b2-old.txt`)
+
+**La Canada foothills was the worst, at 58%.** In the quick tries it had 99%. The two photos disagree in a curved way across that area, about 0.9 m east-west in the middle, and the ground on the other three sides doesn't show it. With the tilt fitted on all the ground, the middle included, it would be 94%, but on a real slide the middle can't be used. This isn't a bug, so nothing was changed. (`python -m eval.looks.why_la_canada`)
+
+## Odds, written before downloading the new hills
+
+Drawing 12 hills at random from these 15 results, the average passes 89% of the time, the 10-of-12 line 79%, the 40% answered line 58%, and **all three together 44%**. The plan's higher odds (74 to 96%) covered only the 10-of-12 line. No line was changed because of this.
+
+## Frozen
+
+The rule and the usual width (3.2) come from all 15 used hills and are in `results/bars-v2.json`. Tag: `gate-b2-frozen`.

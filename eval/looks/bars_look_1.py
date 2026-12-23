@@ -1,13 +1,13 @@
 """Throwaway: what predicts a place's error? Raw pairs, no added shifts, 15 used areas."""
 import numpy as np, warnings; warnings.filterwarnings("ignore")
 from numpy.linalg import lstsq
-from streetshift.areas import AREAS
+from streetshift.areas import USED
 from streetshift.dataset import around_field, fit_plane, grid_points, grid_axis, neighbor_gap, plane_at, wide_signs
 from streetshift.fetch import PX, load_area, area_grid, SIDE
 from streetshift.mask import still_ground, heights
 from streetshift.match import match
 A=[]
-for a in AREAS:
+for a in USED:
     P={y:load_area(a,y) for y in (2020,2022,2024)}; ok=still_ground(a); x,y=grid_points(P[2022].shape); n=len(grid_axis(SIDE))
     def pair(p,q):
         m=match(P[p],P[q],x,y); use=ok[y,x]&(m.ratio>1.5); s=(m.shift-plane_at(fit_plane(x[use],y[use],m.shift[use]),x,y))

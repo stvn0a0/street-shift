@@ -11,7 +11,7 @@ import numpy as np
 
 from eval.gate_b import report
 from eval.set_bars import CANDIDATES, fitted_rules, mixed_table, pick
-from streetshift.areas import AREAS
+from streetshift.areas import AREAS, USED
 from streetshift.bars import answer, coverage, find_even_scale
 
 CHOICE = Path("docs/results/bars-repaired.json")
@@ -19,7 +19,7 @@ CHOICE = Path("docs/results/bars-repaired.json")
 if __name__ == "__main__":
     rules, train = fitted_rules()
     if sys.argv[1] == "set":
-        tables = [mixed_table(a.name) for a in AREAS if a.split != "spare"]
+        tables = [mixed_table(a.name) for a in USED if a.split != "spare"]
         scales, shares = {}, {}
         for name in ("peak", *CANDIDATES):
             scales[name] = find_even_scale(tables, rules[name])

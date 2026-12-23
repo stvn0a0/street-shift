@@ -120,21 +120,21 @@ def report(judged: list[Judged], usuals: list[tuple[TwoWay, float]], hills_neede
 
 if __name__ == "__main__":
     from eval.set_bars import mixed_table
-    from streetshift.areas import AREAS
+    from streetshift.areas import AREAS, USED
 
-    small = lambda split: [join([mixed_table(a.name)]) for a in AREAS if split(a.split)]
+    small = lambda areas: [join([mixed_table(a.name)]) for a in areas]
     if sys.argv[1] == "old":
-        tables = small(lambda s: s not in ("new", "reserve"))
+        tables = small(USED)
         usuals = []
         for i in range(len(tables)):
             usual, rule = usual_scale(tables[:i] + tables[i + 1 :])
             usuals.append((rule, usual))
         report([judge_hill(t, rule, usual) for t, (rule, usual) in zip(tables, usuals)], usuals, HILLS_OLD)
     elif sys.argv[1] == "freeze":
-        usual, rule = usual_scale(small(lambda s: s not in ("new", "reserve")))
+        usual, rule = usual_scale(small(USED))
         save(CHOICE, rule, usual)
         print(f"usual width {usual:.1f}, saved to {CHOICE}")
     elif sys.argv[1] == "new":
         rule, usual = load(CHOICE)
-        tables = small(lambda s: s == "new")
+        tables = small([a for a in AREAS if a.split == "new"])
         report([judge_hill(t, rule, usual) for t in tables], [(rule, usual)] * len(tables), HILLS_NEW)

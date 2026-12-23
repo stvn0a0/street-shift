@@ -12,7 +12,7 @@ class Area:
     name: str
     lon: float
     lat: float
-    split: str  # train, tune, calibrate, test or spare
+    split: str  # train, tune, calibrate, test, spare, new or reserve
 
 
 AREAS = [
@@ -31,7 +31,24 @@ AREAS = [
     Area("Pacifica", -122.48, 37.60, "test"),
     Area("Thousand Oaks hills", -118.87, 34.15, "spare"),
     Area("Santa Cruz foothills", -122.03, 37.00, "spare"),
+    # Added for version 2 of the bars. Shifts are seeded by place in this list, so only ever add at the end.
+    Area("Glendora foothills", -117.850, 34.160, "new"),
+    Area("Chino Hills", -117.745, 33.955, "new"),
+    Area("Ojai hills", -119.230, 34.465, "new"),
+    Area("Carpinteria foothills", -119.490, 34.425, "new"),
+    Area("Poway hills", -117.020, 32.985, "new"),
+    Area("Simi Valley hills", -118.700, 34.300, "new"),
+    Area("Morro Bay hills", -120.800, 35.375, "new"),
+    Area("Los Gatos foothills", -121.965, 37.215, "new"),
+    Area("Oakland hills", -122.185, 37.815, "new"),
+    Area("Mill Valley hills", -122.560, 37.905, "new"),
+    Area("Fremont hills", -121.910, 37.545, "new"),
+    Area("Monterey hills", -121.860, 36.560, "new"),
+    Area("Burbank foothills", -118.300, 34.215, "reserve"),
+    Area("Escondido hills", -117.050, 33.150, "reserve"),
+    Area("Danville hills", -121.950, 37.850, "reserve"),
 ]
+USED = AREAS[:15]  # everything the first version and the quick tries have seen
 
 
 def bounds(area: Area) -> tuple[int, int, int, int, int]:
