@@ -49,6 +49,8 @@ def measure_at(a: np.ndarray, b: np.ndarray, x, y, land=None) -> Table:
     A point too near the photo's edge, or not on land, comes back blank: "cannot tell".
     """
     x, y = np.rint(np.asarray(x, float)).astype(int), np.rint(np.asarray(y, float)).astype(int)
+    if not len(x):
+        return _table(x, y, np.zeros((0, 2)), np.zeros(0), np.zeros(0), np.zeros(0), np.zeros((0, 6)))
     side, steps = 2 * REACH + 1, np.arange(-REACH, REACH + 1) * STEP
     gx = (x[:, None, None] + np.broadcast_to(steps[None], (side, side))).reshape(len(x), -1)
     gy = (y[:, None, None] + np.broadcast_to(steps[:, None], (side, side))).reshape(len(x), -1)

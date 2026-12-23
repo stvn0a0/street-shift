@@ -2,8 +2,10 @@
 
 Rehearsal on the opened half: python -m eval.gate_c opened
 The final score on the sealed half, once, from the tagged commit: python -m eval.gate_c sealed
+Print that score again from the saved answers, reading no marker: python -m eval.gate_c again
 """
 
+import hashlib
 import json
 import sys
 from dataclasses import dataclass
@@ -16,10 +18,13 @@ from streetshift.dataset import Table
 from streetshift.layout import photo, real_layout
 from streetshift.nearby import rows
 from streetshift.slide import Each, answer_each, measure_at, measure_grid
-from streetshift.survey import OPENED_THE_SEAL, allow_sealed, markers
+from streetshift.survey import RESULT, SURVEY, Markers, allow_sealed, markers
 
 MOVED_M, HALF, FEWEST, RIGHT, MIDDLE_M = 1.0, 0.5, 10, 0.80, 1.0
 SOUTH, EAST = 1, 0
+FEW = 3  # below this, a middle or a share would give away a single marker
+INPUTS = ("data/slide/g2022.npy", "data/slide/g2024.npy", "data/slide/dem.npy", "data/slide/cgs10.geojson", "data/outline/rpv0.geojson",
+          "data/outline/rpv1.geojson", "data/outline/rpv2.geojson", str(SURVEY), str(CHOICE))
 
 
 @dataclass
@@ -70,46 +75,78 @@ def measure() -> Slide:
 
 
 def say(name: str, r: ResultC, vote: str = "") -> None:
-    print(f"  {name:34s} moved over 1 m {r.moving:2d} | answered {r.answered:2d} | right {r.right:.0%} | middle error {r.middle_error:.2f} m {vote}")
+    head = f"  {name:36s} moved over 1 m {r.moving:2d} | answered {r.answered:2d} | "
+    if r.answered < FEW:
+        print(f"{head}under {FEW} answers, no details {vote}")
+    else:
+        print(f"{head}right {round(r.right * r.answered)} of {r.answered}, {r.right:.0%} | middle error {r.middle_error:.3f} m {vote}")
+
+
+def leftovers(s: Slide) -> None:
+    """If ground called still is really moving, it shows here."""
+    flat = answer_each(s.ground, s.ground, s.rule, s.usual)
+    west, north, east, south = s.inside.x.min(), s.inside.y.min(), s.inside.x.max(), s.inside.y.max()
+    g, clear = s.ground, s.ground.ratio > 1.5
+    for side, where in dict(north=g.y < north, east=g.x > east, west=g.x < west, south=g.y > south).items():
+        if (where & clear).any():
+            e, d = np.median(flat.moved_m[where & clear], axis=0)
+            print(f"  still ground to the {side:5s} {(where & clear).sum():5d} clear places | leftover {e:+.2f} m east, {d:+.2f} m south")
+
+
+def report(s: Slide, m: Markers, each: Each) -> ResultC:
+    r = score(m.moved_m, each)
+    field = answer_each(s.inside, s.ground, s.rule, s.usual)
+    moving, ok = np.hypot(*m.moved_m.T) > MOVED_M, each.answered[:, SOUTH]
+    off = each.moved_m - m.moved_m
+    good = np.abs(off)[:, SOUTH] <= each.bars[:, SOUTH]
+    print(f"{len(m.x)} markers in {len(np.unique(m.cell))} cells, {moving.sum()} moved over 1 m")
+    print(f"still ground: {len(s.ground)} places, width {each.width or float('nan'):.1f} {each.reason}")
+    leftovers(s)
+    print(f"the slide: north-south answered at {field.answered[:, SOUTH].mean():.0%} of {len(s.inside)} places\n")
+    say("north-south", r, f"| {r.verdict}")
+    print("\nNo vote")
+    both = score(m.moved_m, each, (EAST, SOUTH))
+    say("both directions, the first plan", both, f"| {both.verdict}")
+    say("east-west", score(m.moved_m, each, (EAST,)))
+    near = np.isfinite(each.bars[:, EAST]) & (each.bars[:, EAST] <= 3)
+    say("east-west, bars up to 3 m", score(m.moved_m, Each(each.moved_m, each.bars, np.stack([near, near], 1), each.width), (EAST,)))
+    seen = field.moved_m[field.answered[:, SOUTH], SOUTH]
+    for name, meters in (("the slide's middle", np.median(seen)), ("the middle where it moved over 1 m", np.median(seen[np.abs(seen) > MOVED_M])
+                          if (np.abs(seen) > MOVED_M).any() else 0.0), ("nothing moved", 0.0)):
+        print(f"  guess: {name}, {meters:.1f} m south")
+        say("", score(m.moved_m, Each(np.tile([0.0, meters], (len(m.x), 1)), each.bars, each.answered, each.width)))
+    counted, blank = moving & ok, ~np.isfinite(each.bars[:, SOUTH])
+    print(f"\nNo answer for {(moving & ~ok).sum()} that moved: {(moving & blank).sum()} with nothing to see,"
+          f" {(moving & ~ok & ~blank).sum()} with a bar over 1.5 m or a move over 9.6 m")
+    if (~moving).any():
+        print(f"Markers that moved under 1 m: {(~moving).sum()}, answered {(~moving & ok).sum()}, right {(~moving & ok & good).sum()}")
+    by_cell = sorted((f"{(good & counted & (m.cell == c)).sum()} of {(counted & (m.cell == c)).sum()}" for c in np.unique(m.cell[counted])), reverse=True)
+    print(f"Right, cell by cell (400 m, in no order of place): {', '.join(by_cell)}")
+    if counted.sum() >= FEW:
+        bars = each.bars[counted, SOUTH]
+        print(f"north-south bars, middle {np.median(bars):.2f} m each way | steady error {np.median(off[counted, SOUTH]):+.2f} m (plus is too far south)")
+    return r
 
 
 def main(which: str) -> ResultC:
     commit = allow_sealed() if which == "sealed" else None
     s = measure()  # everything about the photos is settled before any marker is read
-    if commit:
-        seal = Path(OPENED_THE_SEAL)
-        seal.parent.mkdir(parents=True, exist_ok=True)
-        seal.write_text(json.dumps(dict(commit=commit)))
+    if which == "again":
+        k = json.loads(Path(RESULT).read_text())
+        m = Markers(np.zeros(len(k["cell"])), np.zeros(len(k["cell"])), np.array(k["survey"]), np.array(k["cell"]))
+        bars = np.array([[np.inf if v is None else v for v in b] for b in k["bars"]])
+        return report(s, m, Each(np.array(k["photo"]), bars, np.array(k["answered"]), k["width"], k["reason"]))
+    pinned = {p: hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in INPUTS} if commit else {}
     m = markers(which)
     each = answer_each(measure_at(s.a, s.b, m.x, m.y, s.layout.land(m.x, m.y)), s.ground, s.rule, s.usual)
-    field = answer_each(s.inside, s.ground, s.rule, s.usual)
-    r = score(m.moved_m, each)
-    print(f"{len(m.x)} {which} markers in {len(np.unique(m.cell))} cells" + (f", commit {commit}" if commit else ""))
-    print(f"still ground: {len(s.ground)} places, width {each.width or float('nan'):.1f} {each.reason}")
-    print(f"the slide: north-south answered at {field.answered[:, SOUTH].mean():.0%} of {len(s.inside)} places\n")
-    say("north-south", r, f"| {r.verdict}")
-    print("\nNo vote")
-    say("both directions, the first plan", (both := score(m.moved_m, each, (EAST, SOUTH))), f"| {both.verdict}")
-    say("east-west", score(m.moved_m, each, (EAST,)))
-    rough = Each(each.moved_m, each.bars, np.repeat(((each.bars[:, EAST] <= 3) & np.isfinite(each.bars[:, EAST]))[:, None], 2, 1), each.width)
-    say("east-west, bars up to 3 m", score(m.moved_m, rough, (EAST,)))
-    middle = float(np.median(field.moved_m[field.answered[:, SOUTH], SOUTH]))
-    guess = Each(np.tile([0.0, middle], (len(m.x), 1)), each.bars, each.answered, each.width)
-    say(f"guess {middle:.1f} m south everywhere", score(m.moved_m, guess))
-    say("guess that nothing moved", score(m.moved_m, Each(np.zeros_like(each.moved_m), each.bars, each.answered, each.width)))
-    counted = (np.hypot(*m.moved_m.T) > MOVED_M) & each.answered[:, SOUTH]
-    good = np.abs(each.moved_m - m.moved_m)[:, SOUTH] <= each.bars[:, SOUTH]
-    by_cell = sorted((f"{good[counted & (m.cell == c)].sum()} of {(counted & (m.cell == c)).sum()}" for c in np.unique(m.cell[counted])), reverse=True)
-    print(f"\nRight, cell by cell (400 m, in no order of place): {', '.join(by_cell)}")
-    if counted.any():
-        off = (each.moved_m - m.moved_m)[counted, SOUTH]
-        print(f"north-south bars {np.min(each.bars[counted, SOUTH]):.2f} to {np.max(each.bars[counted, SOUTH]):.2f} m each way, middle"
-              f" {np.median(each.bars[counted, SOUTH]):.2f} | steady error {np.median(off):+.2f} m (plus is too far south)")
+    if commit:  # saved before anything is scored or printed, in a folder git ignores
+        bars = [[float(v) if np.isfinite(v) else None for v in b] for b in each.bars]
+        Path(RESULT).write_text(json.dumps(dict(commit=commit, inputs=pinned, survey=m.moved_m.tolist(), photo=each.moved_m.tolist(), bars=bars,
+                                                answered=each.answered.tolist(), cell=m.cell.tolist(), width=each.width, reason=each.reason)))
+        print(f"commit {commit}")
+    r = report(s, m, each)
     if which == "opened":
         print("\nSTOP AND ASK" if should_stop(r) else "\nGo on")
-    else:
-        Path("runs/gate-c-sealed.json").write_text(json.dumps(dict(commit=commit, survey=m.moved_m.tolist(), photo=each.moved_m.tolist(),
-            bars=[[None if not np.isfinite(v) else v for v in b] for b in each.bars.tolist()], answered=each.answered.tolist(), cell=m.cell.tolist())))
     return r
 
 

@@ -25,7 +25,8 @@ FAR = 4.0  # meters a marker may move between two surveys and still be linked
 CELL_M = 400
 EDGE = 70  # pixels from the photo's edge
 TAG = "gate-c-frozen"
-OPENED_THE_SEAL = "runs/gate-c-opened-the-seal.json"
+SEAL = "runs/gate-c-opened-the-seal.json"  # written just before the sealed markers are read
+RESULT = "runs/gate-c-sealed.json"  # written as soon as they are answered
 
 
 class NotAllowed(RuntimeError):
@@ -41,15 +42,21 @@ class Markers:
 
 
 def allow_sealed(root: Path = Path(".")) -> str:
-    """The commit this runs on, if the sealed markers may be opened: tagged, nothing uncommitted, and never done before."""
+    """The commit this runs on, if the sealed markers may be opened: tagged, nothing uncommitted, and no result yet.
+
+    A run that broke off after the seal was opened, before any result was saved, may be finished on the same commit.
+    """
     git = lambda *a: subprocess.run(["git", "-C", str(root), *a], capture_output=True, text=True).stdout.strip()
-    if (Path(root) / OPENED_THE_SEAL).exists():
-        raise NotAllowed("the sealed markers were already opened once")
+    if (Path(root) / RESULT).exists():
+        raise NotAllowed("the sealed markers were already opened and answered")
     head = git("rev-parse", "HEAD")
     if not head or git("rev-parse", "--verify", "--quiet", f"{TAG}^{{commit}}") != head:
         raise NotAllowed(f"sealed markers open only on the commit with the tag {TAG}")
     if git("status", "--porcelain", "--untracked-files=no"):
         raise NotAllowed("some changes are not committed")
+    seal = Path(root) / SEAL
+    if seal.exists() and json.loads(seal.read_text())["commit"] != head:
+        raise NotAllowed("the sealed markers were opened on some other commit")
     return head
 
 
@@ -82,13 +89,16 @@ def place_on(track: dict[int, np.ndarray], day: dt.datetime, longest: int) -> np
     return track[first] * (1 - part) + track[then] * part
 
 
-def markers(which: str, path: Path = SURVEY) -> Markers:
+def markers(which: str, path: Path | None = None, root: Path = Path(".")) -> Markers:
     if which not in ("opened", "sealed"):
         raise ValueError("ask for opened or sealed")
     if which == "sealed":
-        allow_sealed()
+        seal = Path(root) / SEAL
+        commit = allow_sealed(root)
+        seal.parent.mkdir(parents=True, exist_ok=True)
+        seal.write_text(json.dumps(dict(commit=commit)))
     try:
-        held = json.loads(Path(path).read_text())
+        held = json.loads(Path(path or SURVEY).read_text())
         surveys = [np.unique(np.array(held[d], dtype=float), axis=0) for d in DATES]
     except Exception:
         raise ValueError("the survey file can't be read") from None
@@ -104,5 +114,6 @@ def markers(which: str, path: Path = SURVEY) -> Markers:
     m, row, col = (v[(row + col) % 2 == (which == "sealed")] for v in (m, row, col))
     x, y = (m[:, 0] - WEST) / PX, (NORTH - m[:, 1]) / PX
     keep = (x > EDGE) & (x < SHAPE[1] - EDGE) & (y > EDGE) & (y < SHAPE[0] - EDGE)
-    _, cell = np.unique(row[keep] * 100_000 + col[keep], return_inverse=True)
+    ids, cell = np.unique(row[keep] * 100_000 + col[keep], return_inverse=True)
+    cell = np.random.default_rng().permutation(len(ids))[cell]
     return Markers(x[keep], y[keep], m[keep, 2:], cell)

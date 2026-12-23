@@ -131,3 +131,25 @@ def test_wide_area_has_its_own_size():
     _, x0, y0, x1, y1 = bounds(wide)
     assert (x1 - x0, y1 - y0) == (5600, 4800) and shape_of(wide) == (8000, 9333)
     assert shape_of(Area("Small", -118.3, 34.215, "test")) == (5000, 5000)
+
+
+def test_points_match_the_grid_where_things_move():
+    b = moved(1.0, 4.0)
+    t = measure_grid(A, b)
+    pick = np.flatnonzero(np.abs(np.maximum(abs(t.x - 1200), abs(t.y - 1200)) - 300) < 100)
+    p = measure_at(A, b, t.x[pick], t.y[pick])
+    assert t.wide_signs[pick].max() > 3
+    np.testing.assert_allclose(p.wide_signs, t.wide_signs[pick], atol=1e-4)
+    np.testing.assert_allclose(p.neighbor_px, t.neighbor_px[pick], atol=1e-4)
+
+
+def test_bars_are_the_rule_times_the_width():
+    t = measure_grid(A, moved())
+    inside, outside = split(t)
+    r = answer_each(rows(t, inside), rows(t, outside), Flat(0.3, 0.2), 2.5)
+    assert r.width == 2.5
+    np.testing.assert_allclose(r.bars, np.tile([0.75, 0.5], (inside.sum(), 1)))
+
+
+def test_no_markers_at_all_is_not_a_crash():
+    assert len(measure_at(A, A, [], []).x) == 0

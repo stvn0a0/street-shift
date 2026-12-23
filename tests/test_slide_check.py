@@ -49,3 +49,20 @@ def test_soft_edge_is_1_inside_0_outside_and_the_same_for_both_libraries():
     assert out[0] == 1 and out[1] == 0 and out[3] == 0 and 0 < out[2] < 1
     again = weight(torch.tensor(x, dtype=torch.float32)[None], torch.tensor(y, dtype=torch.float32)[None])
     np.testing.assert_allclose(again[0].numpy(), out, atol=1e-3)
+
+
+def test_one_hill_is_scored_against_the_movement_that_was_added(monkeypatch):
+    import eval.slide_check as s
+    from streetshift.areas import AREAS
+    from tests.test_match import ground
+
+    img, size = ground(2400), (2400, 2400)
+    outline = box(371000 + 540, 3738200 - 900, 371000 + 900, 3738200 - 540)
+    monkeypatch.setattr(s, "SHAPE", size)
+    monkeypatch.setattr(s, "VERSIONS", 2)
+    monkeypatch.setattr(s, "load_area", lambda area, year: img)
+    monkeypatch.setattr(s, "still_ground", lambda area: np.ones(size, bool))
+    flat = Layout(outline, box(0, 0, 1, 1), np.full((480, 560), 50.0))
+    hill = s.one_hill(AREAS[0], flat, soft_edge(outline, size), *s.load(s.CHOICE), 0)
+    assert np.median(np.abs(hill["error"][hill["answered"][:, 1], 1])) < 0.15
+    assert s.share(hill, 1)[0] > 0.9 and s.share({"right": np.array([[0, 1], [0, 1]]), "answered": np.ones((2, 2), bool)}, 1) == (1.0, 1.0)
