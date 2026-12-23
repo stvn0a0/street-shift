@@ -76,3 +76,18 @@ I chose to train on all six training areas and compare again on Laguna Beach. Th
 - **Go on to the real test only if** the leading model is at least 15% better than the best simple rule on still hills, and no worse than it on made-up sliding ground.
 - The model that doesn't lead is still reported in the real test, but it doesn't decide the result.
 - Laguna Beach has now been looked at three times, so its numbers are for steering only. The four test areas stay undownloaded until the leading model is frozen.
+
+### Third early look: result
+
+**Verdict: go on to the real test, with the boosted trees as the leading model.**
+
+| Method, Laguna Beach, most trusted 60% | Still hills | Made-up sliding ground |
+|---|---|---|
+| Logistic (best simple rule) | 0.79 m | 0.80 m |
+| Boosted trees | 0.66 m, 15.9% better (12.6 to 18.9) | 0.68 m, 14.1% better |
+| Network, 3 runs | 0.66, 0.66, 0.67 m; 16.3, 16.8, 15.3% better | 0.67, 0.67, 0.68 m |
+| Perfect | 0.59 m | 0.59 m |
+
+- The middle network run against the trees: 0.5% better, interval -1.1 to 2.5%. That is a tie, so the simpler trees lead.
+- Doubling the training areas moved the network from about 14% to 16% and the trees from 15.4% to 15.9%. More areas of the same kind probably won't add much.
+- The real test needs 20%. On this area even perfect knowledge gives about 25%, so a miss is likely.
