@@ -8,12 +8,13 @@ import dataclasses
 import numpy as np
 
 from streetshift.bars import PROMISE, answer
-from streetshift.dataset import Table, fit_plane, plane_at, versions
+from streetshift.dataset import Table, fit_plane, plane_at, plane_terms, versions
 from streetshift.fetch import PX, SIDE
 from streetshift.rivals import signals
 
 MIDDLE_M, RING_M = 750, 850  # half the square being judged, and where the still ground around it starts
 MIN_STILL = 500  # fewer still patches than this can't judge a hill
+MAX_STRETCH = 4.2  # see stretch(). Layouts up to 4.7 held on the 12 new hills and 5.7 failed (eval/looks/which_sides.py)
 MIN_ANSWERED = 100  # nor can a share worked out from fewer answers than this
 WIDTHS = np.arange(10, 151) / 10
 FLOOR_M = 0.05
@@ -84,10 +85,28 @@ def shares(t: Table, rule) -> np.ndarray:
     return np.array(out)
 
 
+def stretch(still: Table) -> float:
+    """How much an error on the still ground can grow when its tilt is carried into the square: about 2 with ground
+    on three sides, about 11 with one."""
+    reach = MIDDLE_M / PX
+    corners = plane_terms(SIDE / 2 + reach * np.array([-1, -1, 1, 1]), SIDE / 2 + reach * np.array([-1, 1, -1, 1]))
+    terms = plane_terms(still.x, still.y)[~still.blank]
+    inverse = np.linalg.pinv(terms.T @ terms / len(terms))
+    return float(np.sqrt(np.einsum("ij,jk,ik->i", corners, inverse, corners).max()))
+
+
+def why_not(still: Table) -> str | None:
+    """Why this ground can't be used to judge the square, going only by where it is."""
+    if len(np.unique(np.stack([still.x, still.y], 1)[~still.blank], axis=0)) < MIN_STILL:
+        return "too little still ground around it"
+    if stretch(still) > MAX_STRETCH:
+        return "nearly all the still ground is on one side"
+    return None
+
+
 def nearby_scale(still: Table, rule, usual: float) -> float | None:
     """The narrowest width that keeps the promise on the still ground, but never under the usual one. None: refuse the hill."""
-    places = np.unique(np.stack([still.x, still.y], 1)[~still.blank], axis=0)
-    if len(places) < MIN_STILL:
+    if why_not(still):
         return None
     right, count = shares(still, rule).T
     fine = np.flatnonzero((right >= PROMISE) & (count >= MIN_ANSWERED))

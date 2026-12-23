@@ -5,7 +5,7 @@ import pytest
 
 from streetshift.dataset import grid_points, plane_at
 from streetshift.fetch import PX, SIDE
-from streetshift.nearby import MIN_STILL, TwoWay, level, nearby_scale, split_ground
+from streetshift.nearby import MAX_STRETCH, MIN_STILL, RING_M, TwoWay, level, nearby_scale, split_ground, stretch, why_not
 from tests.tables import made_up
 
 
@@ -84,7 +84,7 @@ def test_good_ground_never_narrows_below_usual():
     assert nearby_scale(still(0.01), Flat(), 2.4) == 2.4
 
 
-def test_moving_ring_only_widens():
+def test_scattered_moving_patches_only_widen():
     t = still(0.1)
     before = nearby_scale(t, Flat(), 1.0)
     t.error_m[::4] += 0.9
@@ -93,17 +93,17 @@ def test_moving_ring_only_widens():
 
 def test_too_little_ground_refuses():
     t = still(0.1)
-    places = np.unique(t.x * 10_000 + t.y)
+    places = np.random.default_rng(0).permutation(np.unique(t.x * 10_000 + t.y))
     here = lambda n: some(t, np.isin(t.x * 10_000 + t.y, places[:n]))
     assert MIN_STILL == 500
     assert nearby_scale(here(500), Flat(), 1.0) == 1.0
-    assert nearby_scale(here(499), Flat(), 1.0) is None
+    assert nearby_scale(here(499), Flat(), 1.0) is None and "too little" in why_not(here(499))
 
 
 def test_blank_ground_does_not_count_as_ground():
     t = still(0.1)
-    t.ratio[:] = 0
-    assert nearby_scale(t, Flat(), 1.0) is None
+    t.ratio[t.x * 10_000 + t.y != t.x[0] * 10_000 + t.y[0]] = 0
+    assert "too little" in why_not(t)
 
 
 def test_hopeless_ground_refuses():
@@ -149,3 +149,25 @@ def test_middle_cannot_change_its_own_scale():
     np.testing.assert_array_equal(a.error_m[ring], b.error_m[ring])
     np.testing.assert_allclose(t.error_m - a.error_m, odd.error_m - b.error_m, atol=1e-9)
     assert nearby_scale(some(a, ring), Flat(), 1.0) == nearby_scale(some(b, ring), Flat(), 1.0)
+
+
+def test_ground_on_one_side_refuses():
+    """A tilt fitted on one strip and carried across the middle can be a meter off, and the strip itself still looks fine."""
+    t = still(0.1)
+    east, south = (t.x - SIDE / 2) * PX, (t.y - SIDE / 2) * PX
+    north, west, right = south < -RING_M, east < -RING_M, east > RING_M
+    for side in (north, west, right):
+        assert stretch(some(t, side)) > 10
+        assert "one side" in why_not(some(t, side)) and nearby_scale(some(t, side), Flat(), 1.0) is None
+    for two in (north | west, north | right, west | right):
+        assert stretch(some(t, two)) < MAX_STRETCH and why_not(some(t, two)) is None
+
+
+def test_ground_all_moving_together_cannot_be_seen():
+    """A known limit: moves are measured against the ground around, so if all of that moves as one, the answer shifts with it."""
+    t = ground(spread=(0.1, 0.1))
+    middle, ring = split_ground(t)
+    t.error_m[ring] += [1.2, 0]
+    flat = level(t, ring)
+    assert nearby_scale(some(flat, ring), Flat(), 1.0) == 1.0
+    assert np.median(flat.error_m[middle, 0]) == pytest.approx(-1.2, abs=0.05)

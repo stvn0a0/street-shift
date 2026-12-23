@@ -1,8 +1,10 @@
 import numpy as np
 import pytest
 
-from eval.gate_b2 import gate_b2, judge_hill, load, save, usual_scale
+from eval.gate_b2 import gate_b2, interval, judge_hill, line, load, save, usual_scale
 from streetshift.bars import Answers
+from streetshift.dataset import plane_at
+from streetshift.fetch import PX
 from streetshift.nearby import TwoWay, split_ground
 from tests.tables import made_up
 from tests.test_nearby import ground
@@ -84,4 +86,52 @@ def test_judged_square_is_refused_without_still_ground():
     t = ground()
     t.ratio[split_ground(t)[1]] = 0
     j = judge_hill(t, TwoWay().fit([ground(1)]), 1.0)
-    assert j.scale is None and not j.answers.answered.any()
+    assert j.scale is None and not j.answers.answered.any() and "too little" in j.reason
+
+
+def tilted(shift_middle=0.0):
+    t = ground(spread=(0.1, 0.1))
+    t.error_m[:] += plane_at(np.array([[2.0, 0], [1.5, 0], [0, 0.0]]), t.x, t.y) * PX
+    t.error_m[split_ground(t)[0]] += [shift_middle, 0]
+    return t
+
+
+def test_judging_takes_the_tilt_out_of_the_middle():
+    j = judge_hill(tilted(), TwoWay().fit([ground(1, (0.1, 0.1))]), 3.0)
+    assert np.abs(np.median(j.table.error_m, axis=0)).max() < 0.02
+
+
+def test_judging_never_uses_the_middle_to_find_the_tilt():
+    """If the middle really moved, all of that move must stay in it."""
+    rule = TwoWay().fit([ground(1, (0.1, 0.1))])
+    still, moved = judge_hill(tilted(), rule, 3.0), judge_hill(tilted(3.0), rule, 3.0)
+    np.testing.assert_allclose(moved.table.error_m - still.table.error_m, np.tile([3.0, 0.0], (len(still.table), 1)), atol=1e-9)
+    assert moved.scale == still.scale
+
+
+def test_answers_use_the_width_found_on_the_ring():
+    rule = TwoWay().fit([ground(1, (0.15, 0.15))])
+    j = judge_hill(ground(spread=(0.45, 0.45)), rule, 1.0)
+    np.testing.assert_allclose(j.answers.bars, rule.bars(j.table) * j.scale)
+
+
+def test_usual_width_comes_from_hills_the_rule_has_not_seen(monkeypatch):
+    import eval.gate_b2 as g
+
+    hills, seen = [ground(i, versions=1) for i in range(3)], []
+
+    class Spy(TwoWay):
+        def fit(self, tables):
+            self.learned = [id(t) for t in tables]
+            return super().fit(tables)
+
+    monkeypatch.setattr(g, "TwoWay", Spy)
+    real = g.shares
+    monkeypatch.setattr(g, "shares", lambda t, rule: seen.append(id(t) in rule.learned) or real(t, rule))
+    g.usual_scale(hills)
+    assert seen == [False] * 3
+
+
+def test_every_hill_refused_is_reported_not_a_crash():
+    r = judge(hill(0, answered=0), needed=1)
+    assert interval(list(r.by_area.values())) == (pytest.approx(float("nan"), nan_ok=True),) * 2 and "refused" in line("x", r)

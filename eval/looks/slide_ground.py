@@ -5,6 +5,7 @@ area (three files in data/outline, outlines only). The south side is left out, a
 """
 
 import json
+from types import SimpleNamespace
 from pathlib import Path
 
 import numpy as np
@@ -17,7 +18,7 @@ from streetshift.areas import Area, bounds
 from streetshift.dataset import grid_points
 from streetshift.fetch import PX, SIDE
 from streetshift.mask import still_ground
-from streetshift.nearby import MIDDLE_M, MIN_STILL, RING_M
+from streetshift.nearby import MAX_STRETCH, MIDDLE_M, MIN_STILL, RING_M, stretch
 
 outlines = [unary_union([shape(f["geometry"]).buffer(0) for f in json.loads(p.read_text())["features"]])
             for p in sorted(Path("data/outline").glob("*.geojson"))]
@@ -28,7 +29,7 @@ moving = city.buffer(150)
 to_lonlat = Transformer.from_crs(26911, 4269, always_xy=True)
 west, south, east, north = city.bounds
 print("\nEvery 1.5 km square whose middle is inside the outlines, one each 400 m")
-short = total = 0
+short = one_sided = total = 0
 for cy in np.arange(south, north, 400):
     for cx in np.arange(west, east, 400):
         if not contains_xy(city, cx, cy):
@@ -42,7 +43,10 @@ for cy in np.arange(south, north, 400):
         still = state & ~contains_xy(moving, x0 + x * PX, y1 - y * PX)
         inside = (np.maximum(np.abs(e), np.abs(s)) <= MIDDLE_M) & contains_xy(city, x0 + x * PX, y1 - y * PX)
         n = (ring & still).sum()
-        total, short = total + 1, short + (n < MIN_STILL)
-        print(f"  {area.lat:.4f} {area.lon:.4f} | still by the state map {(ring & state).sum():4d} | by both {n:4d}{'  TOO FEW' if n < MIN_STILL else ''}"
+        keep = ring & still
+        far = stretch(SimpleNamespace(x=x[keep], y=y[keep], blank=np.zeros(n, bool))) if n > 3 else np.inf
+        lopsided = n >= MIN_STILL and far > MAX_STRETCH
+        total, short, one_sided = total + 1, short + (n < MIN_STILL), one_sided + lopsided
+        print(f"  {area.lat:.4f} {area.lon:.4f} | still by the state map {(ring & state).sum():4d} | by both {n:4d}{'  TOO FEW' if n < MIN_STILL else ''} | stretch {far:.1f}{'  ONE SIDE' if lopsided else ''}"
               f" | {inside.sum() / (np.maximum(np.abs(e), np.abs(s)) <= MIDDLE_M).sum():.0%} of the square is moving ground", flush=True)
-print(f"\n{total - short} of {total} squares have at least {MIN_STILL} still patches around them")
+print(f"\nOf {total} squares: {short} have under {MIN_STILL} still patches, {one_sided} more have them nearly all on one side, {total - short - one_sided} can be judged")

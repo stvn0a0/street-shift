@@ -14,7 +14,7 @@ import numpy as np
 
 from streetshift.bars import PROMISE, Answers, answer, inside
 from streetshift.dataset import Table, join, versions
-from streetshift.nearby import WIDTHS, TwoWay, level, nearby_scale, rows, shares, split_ground
+from streetshift.nearby import WIDTHS, TwoWay, level, nearby_scale, rows, shares, split_ground, why_not
 
 LOW, HIGH, HILL_LOW, MIN_SHARE = 0.85, 0.95, 0.80, 0.40
 HILLS_OLD, HILLS_NEW = 13, 10  # of 15 and of 12
@@ -36,6 +36,7 @@ class Judged:
     table: Table  # the middle square only
     answers: Answers
     scale: float | None  # None: the whole hill was refused
+    reason: str = ""
 
 
 def gate_b2(tables: list[Table], answers: list[Answers], hills_needed: int) -> ResultB2:
@@ -61,9 +62,11 @@ def usual_scale(tables: list[Table]) -> tuple[float, TwoWay]:
 def judge_hill(t: Table, rule: TwoWay, usual: float) -> Judged:
     middle, ring = split_ground(t)
     t = level(t, ring)
-    scale, square = nearby_scale(rows(t, ring), rule, usual), rows(t, middle)
+    still, square = rows(t, ring), rows(t, middle)
+    scale = nearby_scale(still, rule, usual)
     if scale is None:
-        return Judged(square, Answers(np.full((len(square), 2), np.inf), np.zeros(len(square), bool)), None)
+        return Judged(square, Answers(np.full((len(square), 2), np.inf), np.zeros(len(square), bool)), None,
+                      why_not(still) or "even the still ground is measured too badly here")
     return Judged(square, answer(square, rule, scale), scale)
 
 
@@ -81,11 +84,15 @@ def load(path: Path) -> tuple[TwoWay, float]:
 def interval(shares_right: list[float], n_boot: int = 10_000, seed: int = 20261222) -> tuple[float, float]:
     """95% interval of the average, redrawing whole hills."""
     v = np.array([s for s in shares_right if not np.isnan(s)])
+    if not len(v):
+        return float("nan"), float("nan")
     low, high = np.quantile(v[np.random.default_rng(seed).integers(0, len(v), (n_boot, len(v)))].mean(1), [0.025, 0.975])
     return float(low), float(high)
 
 
 def line(name: str, r: ResultB2) -> str:
+    if np.isnan(r.inside):
+        return f"{name:34s} every hill refused"
     return (f"{name:34s} right {r.inside:.1%} | answers {r.share_answered:.1%} | hills at 80% or more {r.hills_ok} of {len(r.by_area)}"
             f" | worst {np.nanmin(list(r.by_area.values())):.1%}")
 
@@ -101,7 +108,7 @@ def report(judged: list[Judged], usuals: list[tuple[TwoWay, float]], hills_neede
     for j, (_, usual) in zip(judged, usuals):
         name, ok = str(j.table.area[0]), j.answers.answered
         if j.scale is None or not ok.any():
-            print(f"  {name:24s} refused")
+            print(f"  {name:24s} refused: {j.reason or 'no patch had bars narrow enough'}")
             continue
         east, south = np.median(j.answers.bars[ok], axis=0)
         print(f"  {name:24s} right {r.by_area[name]:.1%} | answers {ok.mean():.1%} | width {j.scale:.1f} (usual {usual:.1f}) | middle bar"

@@ -1,3 +1,4 @@
+"""One look after the go-on check, not a test: why did La Canada drop? python -m eval.looks.why_la_canada"""
 import dataclasses, numpy as np
 from eval.gate_b2 import *
 from eval.set_bars import mixed_table
@@ -13,3 +14,5 @@ for t in A:
     for q in (level(t,r).error_m,t.error_m,level(t,full).error_m,c):
         mm=rows(dataclasses.replace(t,error_m=q),m); a=answer(mm,rule,3.2); out.append((np.median(mm.error_m[mm.ratio>1.5],0),inside(mm,a)[a.answered].mean()))
     print(f"{t.area[0]:24s} {out[0][0].round(2)} | {out[1][0].round(2)} | "+" ".join(f"{o[1]:.0%}" for o in out),flush=True)
+t=next(t for t in A if t.area[0]=="La Canada foothills"); k=np.isin(versions(t),(6,7))&(t.ratio>1.5); c=((t.x-t.x.min())//64).astype(int)
+print("La Canada, middle east-west leftover (m) by column of patches, west to east:"," ".join(f"{i}:{np.median(t.error_m[k&(c==i),0]):+.2f}" for i in range(76)))
