@@ -1,0 +1,143 @@
+"""Build the table of matches: what was measured, what was true, and simple warning signs."""
+
+import json
+from dataclasses import dataclass, fields
+from pathlib import Path
+
+import numpy as np
+
+from streetshift.areas import AREAS, Area
+from streetshift.fetch import PX, load_area, slug
+from streetshift.mask import still_ground
+from streetshift.match import STEP, WINDOW, match
+from streetshift.pairs import Added, add_shift
+
+HALF = WINDOW // 2
+MARGIN = HALF + 24  # room for the patch wherever the search can move it
+BLOCK_M = 500
+LONELY = 20.0  # neighbor_px when there are too few neighbors to ask
+TABLES = Path("data/tables")
+BIG = ("patch_a", "patch_b", "score_map")
+
+
+@dataclass
+class Table:
+    x: np.ndarray  # patch center in photo a, pixels
+    y: np.ndarray
+    area: np.ndarray
+    block: np.ndarray  # 500 m square of ground, for resampling
+    shift: np.ndarray  # measured, pixels (east, south)
+    true: np.ndarray  # added, pixels
+    error_m: np.ndarray  # (N, 2) measured minus true, meters (east, south)
+    ratio: np.ndarray
+    back_px: np.ndarray
+    neighbor_px: np.ndarray
+    patch_a: np.ndarray | None  # (N, 128, 128) uint8
+    patch_b: np.ndarray | None  # moved back by the measured shift, to the nearest pixel
+    score_map: np.ndarray | None
+
+    def __len__(self) -> int:
+        return len(self.x)
+
+    @property
+    def miss_m(self) -> np.ndarray:
+        return np.hypot(*self.error_m.T)
+
+
+def join(tables: list[Table]) -> Table:
+    """Stack the small columns of several tables. Photos stay behind, because they are large."""
+    small = {f.name: np.concatenate([getattr(t, f.name) for t in tables]) for f in fields(Table) if f.name not in BIG}
+    return Table(**small, patch_a=None, patch_b=None, score_map=None)
+
+
+def grid_axis(length: int) -> np.ndarray:
+    return np.arange(MARGIN, length - MARGIN + 1, STEP)
+
+
+def grid_points(shape) -> tuple[np.ndarray, np.ndarray]:
+    x, y = np.meshgrid(grid_axis(shape[1]), grid_axis(shape[0]))
+    return x.ravel(), y.ravel()
+
+
+def plane_terms(x, y) -> np.ndarray:
+    return np.stack([np.ones(len(x)), (np.asarray(x) - 2500) / 2500, (np.asarray(y) - 2500) / 2500], 1)
+
+
+def plane_at(plane: np.ndarray, x, y) -> np.ndarray:
+    return plane_terms(x, y) @ plane
+
+
+def fit_plane(x, y, shift: np.ndarray) -> np.ndarray:
+    """A slight overall tilt between two photos, fitted so that bad matches barely count."""
+    terms, weight = plane_terms(x, y), np.ones(len(x))
+    for _ in range(40):
+        w = np.sqrt(weight)[:, None]
+        plane = np.linalg.lstsq(terms * w, shift * w, rcond=None)[0]
+        weight = 1 / np.maximum(np.hypot(*(shift - terms @ plane).T), 0.05)
+    return plane
+
+
+def neighbor_gap(shift: np.ndarray, rows: int, cols: int) -> np.ndarray:
+    """How far each patch's shift is from the middle of its (up to 8) neighbors' shifts."""
+    padded = np.full((rows + 2, cols + 2, 2), np.nan)
+    padded[1:-1, 1:-1] = shift.reshape(rows, cols, 2)
+    around = np.stack([padded[1 + r : rows + 1 + r, 1 + c : cols + 1 + c]
+                       for r in (-1, 0, 1) for c in (-1, 0, 1) if (r, c) != (0, 0)])
+    count = np.isfinite(around[..., 0]).sum(0)
+    middle = np.zeros((rows, cols, 2))
+    enough = count >= 3
+    middle[enough] = np.nanmedian(around[:, enough], axis=0)
+    gap = np.hypot(*(shift.reshape(rows, cols, 2) - middle).transpose(2, 0, 1))
+    return np.where(enough, gap, LONELY).ravel()
+
+
+def cut(img: np.ndarray, x: np.ndarray, y: np.ndarray) -> np.ndarray:
+    out = np.empty((len(x), WINDOW, WINDOW), np.uint8)
+    for i, (cx, cy) in enumerate(zip(x, y)):
+        out[i] = np.clip(np.rint(img[cy - HALF : cy + HALF, cx - HALF : cx + HALF]), 0, 255)
+    return out
+
+
+def measure(pair: Added, ok: np.ndarray, plane: np.ndarray, name: str) -> Table:
+    x, y = grid_points(pair.a.shape)
+    rows, cols = len(grid_axis(pair.a.shape[0])), len(grid_axis(pair.a.shape[1]))
+    m = match(pair.a, pair.b, x, y)
+    to = np.rint(m.shift).astype(int)
+    back = match(pair.b, pair.a, x + to[:, 0], y + to[:, 1]).shift
+    back_px = np.hypot(*(m.shift + back).T)
+    gap = neighbor_gap(m.shift, rows, cols)
+    true = pair.true_shift(x, y)
+    keep = ok[y, x] & np.isfinite(true).all(1)
+    x, y, to = x[keep], y[keep], to[keep]
+    size = round(BLOCK_M / PX)
+    return Table(
+        x=x, y=y, area=np.full(len(x), name),
+        block=np.array([f"{name}/{r}/{c}" for r, c in zip(y // size, x // size)], dtype=str),
+        shift=m.shift[keep], true=true[keep],
+        error_m=(m.shift[keep] - true[keep] - plane_at(plane, x, y)) * PX,
+        ratio=m.ratio[keep], back_px=back_px[keep], neighbor_px=gap[keep],
+        patch_a=cut(pair.a, x, y), patch_b=cut(pair.b, x + to[:, 0], y + to[:, 1]),
+        score_map=(m.score_map[keep] * 127).round().astype(np.int8),
+    )
+
+
+def build(area: Area, years: tuple[int, int], versions: int, deform_share: float, seed: int) -> Table:
+    folder = TABLES / f"{slug(area)}_{years[0]}-{years[1]}_v{versions}_d{int(deform_share * 100)}_s{seed}"
+    names = [f.name for f in fields(Table)]
+    if (folder / "done.json").exists():
+        return Table(**{n: np.load(folder / f"{n}.npy", mmap_mode="r" if n in BIG else None) for n in names})
+    a, b, ok = load_area(area, years[0]), load_area(area, years[1]), still_ground(area)
+    x, y = grid_points(a.shape)
+    m = match(a, b, x, y)
+    use = ok[y, x] & (m.ratio > 1.5)
+    plane = fit_plane(x[use], y[use], m.shift[use])
+    parts = []
+    for v in range(versions):
+        key = np.random.SeedSequence([seed, AREAS.index(area), years[0], v]).generate_state(1)[0]
+        parts.append(measure(add_shift(a, b, int(key), v < round(versions * deform_share)), ok, plane, area.name))
+    folder.mkdir(parents=True, exist_ok=True)
+    whole = {n: np.concatenate([getattr(t, n) for t in parts]) for n in names}
+    for n, values in whole.items():
+        np.save(folder / f"{n}.npy", values)
+    (folder / "done.json").write_text(json.dumps(dict(rows=len(whole["x"]), plane_px=plane.round(3).tolist())))
+    return Table(**whole)
