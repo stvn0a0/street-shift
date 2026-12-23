@@ -1,0 +1,27 @@
+18 markers in 10 cells, 16 moved over 1 m
+still ground: 8441 places, width 3.2 
+  still ground to the north  2417 clear places | leftover -0.09 m east, -0.06 m south
+  still ground to the east   1566 clear places | leftover +0.09 m east, -0.02 m south
+  still ground to the west   1181 clear places | leftover +0.06 m east, -0.05 m south
+  still ground to the south   150 clear places | leftover -0.25 m east, -0.18 m south
+the slide: north-south answered at 75% of 3059 places
+
+  north-south                          moved over 1 m 16 | answered 13 | right 12 of 13, 92% | middle error 0.250 m | PASS
+
+No vote
+  both directions, the first plan      moved over 1 m 16 | answered  4 | right 3 of 4, 75% | middle error 0.785 m | TOO FEW TO JUDGE
+  east-west                            moved over 1 m 16 | answered  4 | right 4 of 4, 100% | middle error 0.320 m 
+  east-west, bars up to 3 m            moved over 1 m 16 | answered 10 | right 9 of 10, 90% | middle error 0.611 m 
+  guess: the slide's middle, 1.7 m south
+                                       moved over 1 m 16 | answered 13 | right 2 of 13, 15% | middle error 1.826 m 
+  guess: the middle where it moved over 1 m, 4.1 m south
+                                       moved over 1 m 16 | answered 13 | right 7 of 13, 54% | middle error 0.969 m 
+  guess: nothing moved, 0.0 m south
+                                       moved over 1 m 16 | answered 13 | right 1 of 13, 8% | middle error 3.567 m 
+
+No answer for 3 that moved: 0 with nothing to see, 3 with a bar over 1.5 m or a move over 9.6 m
+Markers that moved under 1 m: 2, answered 2, right 2
+Right, cell by cell (400 m, in no order of place): 3 of 3, 3 of 3, 2 of 2, 2 of 2, 1 of 1, 1 of 1, 0 of 1
+north-south bars, middle 0.78 m each way | steady error -0.15 m (plus is too far south)
+
+Go on

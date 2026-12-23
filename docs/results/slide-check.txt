@@ -1,0 +1,15 @@
+North-south: right 99.1% on average, answers 90.8%
+VERDICT: PASS
+
+Burbank foothills wide: 3001 places in the outline, 8441 still places around it, width 3.2 to 3.2, no known truth for 1%
+  north-south         right 98.7% | answers 83.8% | middle bar 0.78 m | middle error 0.19 m | answers over 1 m off 1.0%
+  east-west, no vote  right 93.6% | answers 27.9% | middle bar 1.23 m | middle error 0.43 m | answers over 1 m off 12.1%
+  both, no vote       right 92.9% | answers 27.9%
+Escondido hills wide: 2996 places in the outline, 8441 still places around it, width 3.2 to 3.2, no known truth for 1%
+  north-south         right 99.5% | answers 95.3% | middle bar 0.67 m | middle error 0.16 m | answers over 1 m off 0.4%
+  east-west, no vote  right 98.8% | answers 63.5% | middle bar 1.11 m | middle error 0.30 m | answers over 1 m off 1.5%
+  both, no vote       right 98.6% | answers 63.5%
+Danville hills wide: 3054 places in the outline, 8441 still places around it, width 3.2 to 3.2, no known truth for 0%
+  north-south         right 99.1% | answers 93.3% | middle bar 0.68 m | middle error 0.13 m | answers over 1 m off 0.5%
+  east-west, no vote  right 99.9% | answers 66.2% | middle bar 1.03 m | middle error 0.17 m | answers over 1 m off 0.2%
+  both, no vote       right 99.3% | answers 66.2%

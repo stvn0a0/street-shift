@@ -85,28 +85,30 @@ def shares(t: Table, rule) -> np.ndarray:
     return np.array(out)
 
 
-def stretch(still: Table) -> float:
-    """How much an error on the still ground can grow when its tilt is carried into the square: about 2 with ground
-    on three sides, about 11 with one."""
+def stretch(still: Table, x=None, y=None) -> float:
+    """How much an error on the still ground can grow when its tilt is carried to the places asked about (the
+    corners of the square, unless told otherwise): about 2 with ground on three sides, about 11 with one."""
     reach = MIDDLE_M / PX
-    corners = plane_terms(SIDE / 2 + reach * np.array([-1, -1, 1, 1]), SIDE / 2 + reach * np.array([-1, 1, -1, 1]))
+    if x is None:
+        x, y = SIDE / 2 + reach * np.array([-1, -1, 1, 1]), SIDE / 2 + reach * np.array([-1, 1, -1, 1])
+    places = plane_terms(x, y)
     terms = plane_terms(still.x, still.y)[~still.blank]
     inverse = np.linalg.pinv(terms.T @ terms / len(terms))
-    return float(np.sqrt(np.einsum("ij,jk,ik->i", corners, inverse, corners).max()))
+    return float(np.sqrt(np.einsum("ij,jk,ik->i", places, inverse, places).max()))
 
 
-def why_not(still: Table) -> str | None:
+def why_not(still: Table, places=(None, None)) -> str | None:
     """Why this ground can't be used to judge the square, going only by where it is."""
     if len(np.unique(np.stack([still.x, still.y], 1)[~still.blank], axis=0)) < MIN_STILL:
         return "too little still ground around it"
-    if stretch(still) > MAX_STRETCH:
+    if stretch(still, *places) > MAX_STRETCH:
         return "nearly all the still ground is on one side"
     return None
 
 
-def nearby_scale(still: Table, rule, usual: float) -> float | None:
+def nearby_scale(still: Table, rule, usual: float, places=(None, None)) -> float | None:
     """The narrowest width that keeps the promise on the still ground, but never under the usual one. None: refuse the hill."""
-    if why_not(still):
+    if why_not(still, places):
         return None
     right, count = shares(still, rule).T
     fine = np.flatnonzero((right >= PROMISE) & (count >= MIN_ANSWERED))

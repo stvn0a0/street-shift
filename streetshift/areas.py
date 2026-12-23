@@ -13,6 +13,7 @@ class Area:
     lon: float
     lat: float
     split: str  # train, tune, calibrate, test, spare, new or reserve
+    size: tuple[int, int] = (SIZE_M, SIZE_M)  # meters east-west and north-south
 
 
 AREAS = [
@@ -57,5 +58,6 @@ def bounds(area: Area) -> tuple[int, int, int, int, int]:
     epsg = 26900 + zone  # NAD83 / UTM north, the system the photos use
     to_utm = Transformer.from_crs(4269, epsg, always_xy=True)
     x, y = to_utm.transform(area.lon, area.lat)
-    x0, y0 = round(x) - SIZE_M // 2, round(y) - SIZE_M // 2
-    return epsg, x0, y0, x0 + SIZE_M, y0 + SIZE_M
+    wide, high = area.size
+    x0, y0 = round(x) - wide // 2, round(y) - high // 2
+    return epsg, x0, y0, x0 + wide, y0 + high

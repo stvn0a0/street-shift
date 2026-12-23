@@ -81,6 +81,20 @@ def slide_field(shape, rng):
     return field
 
 
+def follow(xs, ys, field, shift_a, start) -> np.ndarray:
+    """Where ground seen at (xs, ys) in photo a went in photo b. NaN if too far, or lost in a crack."""
+    x, y = np.asarray(xs, float), np.asarray(ys, float)
+    px, py = x + start[0], y + start[1]
+    for _ in range(12):
+        dx, dy = field(px, py)
+        nx, ny = x - shift_a[0] + dx, y - shift_a[1] + dy
+        step = np.hypot(nx - px, ny - py)
+        px, py = nx, ny
+    out = np.stack([px - x, py - y], 1)
+    out[(step > 0.01) | (np.abs(out) > LIMIT).any(1)] = np.nan
+    return out
+
+
 def add_shift(a: np.ndarray, b: np.ndarray, seed: int, deform: bool, slide: bool = False) -> Added:
     rng = np.random.default_rng(seed)
     total = rng.uniform(-LIMIT, LIMIT, 2) * (0.5 if slide else 1.0)  # leave room for the slide itself
@@ -95,19 +109,26 @@ def add_shift(a: np.ndarray, b: np.ndarray, seed: int, deform: bool, slide: bool
         return e1 + e2, s1 + s2
 
     def true_shift(xs, ys) -> np.ndarray:
-        """Where ground seen at (xs, ys) in photo a went in photo b. NaN if too far, or lost in a crack."""
-        x, y = np.asarray(xs, float), np.asarray(ys, float)
-        px, py = x + total[0], y + total[1]
-        for _ in range(12):
-            dx, dy = field_b(px, py)
-            nx, ny = x - shift_a[0] + dx, y - shift_a[1] + dy
-            step = np.hypot(nx - px, ny - py)
-            px, py = nx, ny
-        out = np.stack([px - x, py - y], 1)
-        out[(step > 0.01) | (np.abs(out) > LIMIT).any(1)] = np.nan
-        return out
+        return follow(xs, ys, field_b, shift_a, total)
 
     def flat(x, y):
         return torch.full_like(x, shift_a[0]), torch.full_like(y, shift_a[1])
 
     return Added(warp(a, flat), warp(b, field_b), moved, true_shift)
+
+
+def add_inside(a: np.ndarray, b: np.ndarray, seed: int, weight: Callable) -> Added:
+    """Move, stretch and slide only the ground where weight(x, y) is over 0. Everything else stays put."""
+    rng = np.random.default_rng(seed)
+    small, way, far = rng.uniform(-0.5, 0.5, 2), rng.uniform(0, 2 * np.pi), rng.uniform(2, SLIDE_MOVE)
+    whole = far * np.cos(way), far * np.sin(way)
+    cells, sliding = cell_field(whole, a.shape, rng, True), slide_field(a.shape, rng)
+
+    def field_b(x, y):
+        (e1, s1), (e2, s2), w = cells(x, y), sliding(x, y), weight(x, y)
+        return small[0] + w * (e1 + e2), small[1] + w * (s1 + s2)
+
+    def flat(x, y):
+        return torch.full_like(x, small[0]), torch.full_like(y, small[1])
+
+    return Added(warp(a, flat), warp(b, field_b), "b", lambda xs, ys: follow(xs, ys, field_b, small, (0.0, 0.0)))

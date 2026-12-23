@@ -13,7 +13,7 @@ from shapely.geometry import shape as to_shape
 from urllib.parse import urlencode
 
 from streetshift.areas import Area
-from streetshift.fetch import GDAL, PX, SIDE, area_grid, slug
+from streetshift.fetch import GDAL, PX, SIDE, area_grid, shape_of, slug
 from streetshift.web import get_json, search, signed
 
 BUFFER_M = 50
@@ -50,11 +50,10 @@ def landslides(epsg: int, x0: float, y0: float, x1: float, y1: float) -> list:
         start += len(page["features"])
 
 
-def heights(epsg: int, x0: float, y1: float) -> np.ndarray:
-    side = SIDE * PX
-    n = round(side / CELL_M)
-    box = transform_bounds(epsg, 4269, x0, y1 - side, x0 + side, y1)
-    out = np.full((n, n), np.nan, np.float32)
+def heights(epsg: int, x0: float, y1: float, shape=(SIDE, SIDE)) -> np.ndarray:
+    high, wide = shape[0] * PX, shape[1] * PX
+    box = transform_bounds(epsg, 4269, x0, y1 - high, x0 + wide, y1)
+    out = np.full((round(high / CELL_M), round(wide / CELL_M)), np.nan, np.float32)
     for f in search("3dep-seamless", list(box)):
         if f["properties"].get("gsd") != 10:
             continue
@@ -77,9 +76,10 @@ def still_ground(area: Area) -> np.ndarray:
     if path.exists():
         return np.load(path)
     epsg, x0, y1 = area_grid(area)
-    side = SIDE * PX
-    slides = landslides(epsg, x0 - BUFFER_M, y1 - side - BUFFER_M, x0 + side + BUFFER_M, y1 + BUFFER_M)
-    ok = usable(slides, heights(epsg, x0, y1), (x0, y1), (SIDE, SIDE))
+    shape = shape_of(area)
+    high, wide = shape[0] * PX, shape[1] * PX
+    slides = landslides(epsg, x0 - BUFFER_M, y1 - high - BUFFER_M, x0 + wide + BUFFER_M, y1 + BUFFER_M)
+    ok = usable(slides, heights(epsg, x0, y1, shape), (x0, y1), shape)
     MASKS.mkdir(parents=True, exist_ok=True)
     path.with_suffix(".json").write_text(json.dumps(dict(landslides=len(slides), still=round(float(ok.mean()), 4))))
     np.save(path, ok)
