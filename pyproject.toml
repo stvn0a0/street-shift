@@ -1,0 +1,19 @@
+[project]
+name = "street-shift"
+version = "0.1.0"
+description = "How far did the ground move between two aerial photos, and can the answer be trusted?"
+requires-python = ">=3.14"
+dependencies = ["numpy", "scipy", "torch", "torchvision", "scikit-learn", "rasterio", "pyproj", "shapely"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["streetshift", "eval"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
