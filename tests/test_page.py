@@ -1,3 +1,5 @@
+import re
+
 import numpy as np
 import pytest
 
@@ -102,3 +104,23 @@ def test_dropped_patches_are_replaced():
     first = pick(kinds, wrong)
     again = pick(kinds, wrong, dropped={first[0], 7})
     assert len(again) == 22 and not {first[0], 7} & set(again)
+
+
+def page_sections():
+    html = open("web/page/index.html", encoding="utf8").read()
+    return "".join(re.search(rf'<section id="{name}">.*?</section>', html, re.S)[0] for name in ("tested", "compared", "failures"))
+
+
+def test_page_numbers_match_results():
+    quoted = re.findall(r'data-from="([^"]+)">([^<]+)<', page_sections())
+    assert len(quoted) > 15
+    for file, words in quoted:
+        held = [float(n) for n in re.findall(r"\d+\.?\d*", open(file, encoding="utf8").read())]
+        for number in re.findall(r"\d+\.?\d*", words):
+            places = len(number.partition(".")[2])
+            assert any(round(h + 1e-9, places) == float(number) for h in held), f"{words} is not in {file}"
+
+
+def test_every_number_in_the_results_says_where_it_is_from():
+    bare = re.sub(r'<\w+ data-from="[^"]+">[^<]+<|<svg.*?</svg>|<[^>]+>', " ", page_sections(), flags=re.S)
+    assert not re.findall(r"\d", bare)
