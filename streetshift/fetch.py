@@ -23,6 +23,11 @@ GDAL = dict(
 )
 
 
+def shape_of(area: Area) -> tuple[int, int]:
+    """Rows and columns of its photos."""
+    return round(area.size[1] / PX), round(area.size[0] / PX)
+
+
 def slug(area: Area) -> str:
     return area.name.lower().replace(" ", "-")
 
@@ -82,11 +87,11 @@ def area_grid(area: Area) -> tuple[int, float, float]:
     return epsg, round(west, 3), round(north, 3)
 
 
-def read_part(f: dict, x0: float, y1: float) -> tuple[np.ndarray, Affine]:
+def read_part(f: dict, x0: float, y1: float, shape=(SIDE, SIDE)) -> tuple[np.ndarray, Affine]:
     """Only the window of this file that overlaps the area, as gray."""
     with rasterio.Env(**GDAL), rasterio.open(signed("naip", f["href"])) as src:
-        b, side = src.bounds, SIDE * PX
-        box = max(b.left, x0), max(b.bottom, y1 - side), min(b.right, x0 + side), min(b.top, y1)
+        b, high, wide = src.bounds, shape[0] * PX, shape[1] * PX
+        box = max(b.left, x0), max(b.bottom, y1 - high), min(b.right, x0 + wide), min(b.top, y1)
         win = from_bounds(*box, src.transform).round_offsets().round_lengths()
         rgb = src.read([1, 2, 3], window=win).astype(np.float32)
         gray = np.clip(0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2], 1, 255).round().astype(np.uint8)
@@ -100,7 +105,7 @@ def load_area(area: Area, year: int) -> np.ndarray:
         return np.load(path)
     _, x0, y1 = area_grid(area)
     files = photo_files(area, year)
-    img = mosaic([read_part(f, x0, y1) for f in files], (x0, y1), (SIDE, SIDE))
+    img = mosaic([read_part(f, x0, y1, shape_of(area)) for f in files], (x0, y1), shape_of(area))
     note = dict(files=[f["id"] for f in files], dates=sorted({f["date"] for f in files}),
                 filled=round(float((img > 0).mean()), 5))
     path.with_suffix(".json").write_text(json.dumps(note, indent=1))

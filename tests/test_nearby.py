@@ -171,3 +171,10 @@ def test_ground_all_moving_together_cannot_be_seen():
     flat = level(t, ring)
     assert nearby_scale(some(flat, ring), Flat(), 1.0) == 1.0
     assert np.median(flat.error_m[middle, 0]) == pytest.approx(-1.2, abs=0.05)
+
+
+def test_stretch_can_be_asked_for_other_places():
+    t = still(0.1)
+    here = stretch(t, np.array([SIDE / 2]), np.array([SIDE / 2]))
+    assert here < stretch(t) < stretch(t, np.array([SIDE / 2]), np.array([SIDE * 2.0]))
+    assert "one side" in why_not(t, (np.array([0.0]), np.array([SIDE * 3.0])))
