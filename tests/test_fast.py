@@ -31,3 +31,15 @@ def test_edge_patch_is_refused(x, y):
 def test_no_patches():
     m = match(ground(), ground(), [], [])
     assert m.shift.shape == (0, 2) and m.ratio.shape == (0,) and m.score_map.shape == (0, 41, 41)
+
+
+def test_agrees_on_made_up_ground():
+    from eval.agree import compare
+
+    a = ground(1100)
+    b = np.roll(a, (5, -9), (0, 1)) + np.random.default_rng(4).normal(0, 25, a.shape).astype(np.float32)
+    b[300:800, 420:500] = 0  # many patches lose half their ground
+    x, y = np.meshgrid(np.arange(64, 1037, 64), np.arange(64, 1037, 64))
+    r = compare(a, b, x.ravel(), y.ravel())
+    assert r["patches"] >= 200 and r["agree"] == 1.0, r["exceptions"]
+    assert r["ratio_gap"] < 0.01

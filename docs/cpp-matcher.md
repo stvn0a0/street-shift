@@ -1,0 +1,16 @@
+# The C++ matcher
+
+**It gives the same answers as the Python version.** All 11,552 patches of two real areas agree within 0.05 pixel. The largest gap is 0.0012 pixel, under a millimeter on the ground. The line was 99.9%. Ventura is included because opposite sun makes it the hardest pair.
+
+| Version, 5,776 patches | Time |
+|---|---|
+| PyTorch on the graphics card | 0.10 s |
+| C++, 8 threads | 1.59 s |
+| C++, 1 thread | 7.25 s |
+
+One run each, on a shared PC. The graphics card is far faster, so C++ isn't here for speed. It's here because the same code runs in a visitor's browser, with no Python and no graphics card.
+
+- `core/fft.hpp` is our own Fourier transform, checked against NumPy.
+- `core/match.cpp` follows `streetshift/match.py` step by step.
+- `core/build.py` builds both versions with one compiler that lives in the project's `.venv`.
+- Run the comparison: `python -m eval.agree`. Last output: `docs/results/cpp-agree.txt`.
