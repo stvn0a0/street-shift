@@ -23,7 +23,7 @@ from streetshift.layout import SHAPE, soft_edge
 from streetshift.mask import still_ground
 from streetshift.match import STEP
 from streetshift.nearby import rows
-from streetshift.page import CUT, fine_grid, map_cells, patch_entry, pick, why
+from streetshift.page import CUT, fine_grid, map_cells, patch_entry, pick, reads_right, shares_of_bar, why
 from streetshift.pairs import add_inside
 from streetshift.slide import answer_each, measure_at, measure_grid
 from streetshift.survey import markers
@@ -31,7 +31,7 @@ from streetshift.survey import markers
 SITE, PREVIEW, WEB = Path("site"), Path("build/preview.html"), Path("web/page")
 AROUND = 300  # pixels of photo kept around the slide on the map
 NUMBERS = 6  # survey numbers shown
-DROPPED = {0, 1, 2, 3, 4, 10, 13, 28, 31, 35}  # candidates left out after looking at them; the reasons are in docs/page-patches.md
+DROPPED = {0, 1, 2, 3, 4, 10, 13, 28, 31, 35, 40, 41, 42, 43}  # candidates left out after looking at them; the reasons are in docs/page-patches.md
 
 
 def candidates(s) -> list[tuple[dict, bytes]]:
@@ -87,23 +87,19 @@ def map_photos(s, cells: dict) -> tuple[dict, list[Image.Image]]:
     return dict(width=size[0], height=size[1], step=STEP // 4, **placed), photos
 
 
-def errors(found: list[dict]) -> list[dict]:
-    """How far off the tool was at each marker used while building that had moved over 1 m. No place, no reading."""
-    return [dict(off=e["off"], bar=e["bar"]) for e in sorted(found, key=lambda e: e["bar"])]
-
-
-def opened(s) -> list[dict]:
+def errors(s) -> list[float]:
+    """How far off the tool was at each marker used while building that had moved over 1 m."""
     m = markers("opened")
     each = answer_each(measure_at(s.a, s.b, m.x, m.y, s.layout.land(m.x, m.y)), s.ground, s.rule, s.usual)
     use = each.answered[:, SOUTH] & (np.hypot(*m.moved_m.T) > MOVED_M)
-    return [dict(off=round(float(o), 2), bar=round(float(b), 2))
-            for o, b in zip((each.moved_m - m.moved_m)[use, SOUTH], each.bars[use, SOUTH])]
+    return shares_of_bar((each.moved_m - m.moved_m)[use, SOUTH], each.bars[use, SOUTH])
 
 
 def build() -> None:
     s = measure()
     found = candidates(s)
-    chosen = pick([e["kind"] for e, _ in found], [e.get("inside") is False for e, _ in found], DROPPED)
+    chosen = pick([e["kind"] for e, _ in found], [e.get("inside") is False for e, _ in found],
+                  DROPPED | {i for i, (e, _) in enumerate(found) if not reads_right(e)})
     entries, surveys = [], 0
     for e, _ in (found[i] for i in chosen):
         surveys += e["kind"] == "survey"
@@ -111,7 +107,7 @@ def build() -> None:
     placed, photos = map_photos(s, map_cells(s.a, s.b, s.layout, s.ground, s.rule, s.usual))
     shutil.rmtree(SITE, ignore_errors=True)
     SITE.mkdir()
-    for name, data in (("patches", entries), ("map", placed), ("errors", errors(opened(s)))):
+    for name, data in (("patches", entries), ("map", placed), ("errors", errors(s))):
         (SITE / f"{name}.json").write_text(json.dumps(data, separators=(",", ":")))
     (SITE / "patches.bin").write_bytes(b"".join(found[i][1] for i in chosen))
     for year, photo in zip((2022, 2024), photos):

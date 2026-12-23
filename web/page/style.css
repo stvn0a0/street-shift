@@ -3,6 +3,7 @@
   --room: #262626;      /* darkroom gray, so the photos are the brightest thing */
   --tray: #333333;
   --rule: #5a5a5a;
+  --edge: #8f8f8f;      /* outlines of things to press */
   --ink: #f0f0f0;
   --soft: #bdbdbd;
   --y22: #ff7a66;       /* 2022, everywhere */
@@ -51,7 +52,7 @@ dd { margin: 0 0 0.6rem; font: 600 clamp(1.5rem, 3.4vw, 2.125rem)/1.12 var(--sig
 #ruler { width: 100%; max-width: 30rem; }
 .buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0.75rem 0 0; }
 button, select { font: 600 1rem/1 var(--text); min-height: 2.75rem; padding: 0 1.1rem; border-radius: 4px; border: 2px solid var(--ink); background: var(--ink); color: #1c1c1c; cursor: pointer; }
-button.quiet, select { background: transparent; color: var(--ink); border-color: var(--rule); }
+button.quiet, select { background: transparent; color: var(--ink); border-color: var(--edge); }
 button.quiet:hover, select:hover { border-color: var(--ink); }
 select { background: var(--room); max-width: 100%; }
 #first > .small { margin-top: 1.5rem; }
@@ -64,7 +65,7 @@ select { background: var(--room); max-width: 100%; }
 .zoom { display: flex; gap: 0.5rem; }
 .zoom button { width: 2.75rem; padding: 0; font-size: 1.375rem; }
 .viewer { display: grid; grid-template-columns: minmax(0, 92svh) minmax(15rem, 1fr); gap: 1.5rem 2rem; align-items: start; }
-#map { width: 100%; aspect-ratio: 2668 / 2428; background: var(--tray); touch-action: pan-y pinch-zoom; cursor: crosshair; }
+#map { width: 100%; aspect-ratio: 2668 / 2428; background: var(--tray); touch-action: pan-y; cursor: crosshair; }
 #map.close { touch-action: none; }
 #reading { font: 600 1.375rem/1.25 var(--sign); margin: 0 0 1.25rem; min-height: 5em; }
 .key { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; color: var(--soft); font-size: 0.9375rem; }
@@ -98,6 +99,7 @@ svg text { font: 13px var(--text); fill: var(--soft); }
   .viewer { grid-template-columns: minmax(0, 1fr); gap: 0.9rem; }
   #reading { min-height: 2.5em; margin-bottom: 0.75rem; }
   h1 { margin-top: 1.5rem; }
+  .overlay canvas { width: 68%; }
   #kind { min-height: 0; }
   #how li { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
   th, td { padding-right: 1rem; }

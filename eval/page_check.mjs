@@ -10,9 +10,12 @@ const EDGE = "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm", ".webp": "image/webp", ".json": "application/json" };
 const shots = process.argv[2];
 const asked = [];
+let slow = 0;
+const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const server = createServer(async (req, res) => {
   const name = req.url === "/" ? "index.html" : req.url.slice(1);
   asked.push(name);
+  if (name === "patches.bin") await wait(slow);
   try {
     const body = await readFile(join("site", name));
     res.writeHead(200, { "content-type": TYPES[extname(name)] ?? "application/octet-stream" }).end(body);
@@ -20,7 +23,6 @@ const server = createServer(async (req, res) => {
 }).listen(0, "127.0.0.1");
 await new Promise((ok) => server.once("listening", ok));
 const home = `http://127.0.0.1:${server.address().port}/`;
-const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 let failed = 0;
 const check = (ok, what) => { if (!ok) failed++; console.log(`${ok ? "ok  " : "FAIL"} ${what}`); };
@@ -66,7 +68,15 @@ async function open(width, height, { url = home, before = "", phone = false, sca
     const { data } = await tell("Page.captureScreenshot", { format: "png", captureBeyondViewport: full });
     await writeFile(join(shots, `${name}.png`), Buffer.from(data, "base64"));
   };
-  return { run, until, click, key, shot, close: () => send()("Target.closeTarget", { targetId }) };
+  const pinch = async (x, y) => {
+    await tell("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 2 });
+    const touch = (type, apart) => tell("Input.dispatchTouchEvent", { type, touchPoints: apart === null ? [] : [{ x: x - apart, y, id: 0 }, { x: x + apart, y, id: 1 }] });
+    await touch("touchStart", 30);
+    for (let apart = 35; apart <= 100; apart += 5) { await touch("touchMove", apart); await wait(20); }
+    await touch("touchEnd", null);
+    await wait(200);
+  };
+  return { run, until, click, pinch, key, shot, close: () => send()("Target.closeTarget", { targetId }) };
 }
 
 const TEXT = (id) => `document.getElementById("${id}").textContent.trim()`;
@@ -159,9 +169,23 @@ try {
     await page.shot(`whole-${width}`, true);
     await page.close();
   }
+  slow = 4000;
+  const patient = await open(390, 844, { phone: true });
+  if (await patient.until(`${TEXT("say")} !== ""`, "slow phone: an answer")) {
+    const early = JSON.parse(await patient.run(`JSON.stringify({ live: document.getElementById("stage").dataset.live ?? "", say: ${TEXT("say")}, top: document.getElementById("say").getBoundingClientRect().top })`));
+    check(!early.live && early.say === wanted(patches[0]).say, "slow phone: the saved answer is there before the photos");
+    check(early.top < 844, `phone: the answer starts on the first screen, at ${Math.round(early.top)} of 844`);
+  }
+  slow = 0;
+  await patient.run(`document.getElementById("map").scrollIntoView({ block: "center" })`);
+  await patient.until(`document.getElementById("map").dataset.ready === "yes"`, "phone: the map loads");
+  const r = JSON.parse(await patient.run(`JSON.stringify(document.getElementById("map").getBoundingClientRect())`));
+  await patient.pinch(r.left + r.width / 2, r.top + r.height / 2);
+  check(await patient.run(`visualViewport.scale === 1 && document.getElementById("map").classList.contains("close")`), "phone: a pinch on the map zooms the map, not the page");
   const without = await open(1280, 860, { before: "delete globalThis.WebAssembly" });
   if (await without.until(`document.getElementById("stage")?.dataset.live === "no"`, "without WebAssembly: a saved result")) {
     check((await without.run(TEXT("status"))).includes("Saved result"), "without WebAssembly: it says the result is saved");
+    check((await without.run(TEXT("score-says"))).includes("No scores"), "without WebAssembly: the empty score picture says why");
     check(await without.run(TEXT("say")) === wanted(patches[0]).say, "without WebAssembly: the numbers are still there");
   }
   const file = await open(1280, 860, { url: "file:///" + join(process.cwd(), "build/preview.html").replaceAll("\\", "/") });

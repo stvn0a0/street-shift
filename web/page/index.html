@@ -21,12 +21,15 @@
       <figcaption><b class="y22">May 2022</b> in red and <b class="y24">May 2024</b> in cyan, laid on top of each other. Where they line up, the colors cancel to gray.</figcaption>
     </figure>
     <div class="answer">
+      <noscript>This page needs JavaScript to match the photos. The results below can be read without it.</noscript>
       <p id="kind"></p>
-      <dl aria-live="polite">
+      <div aria-live="polite">
+      <dl>
         <div><dt>The photos say</dt><dd id="say"></dd></div>
         <div><dt id="who">The survey says</dt><dd id="know"></dd></div>
       </dl>
       <p id="inside"></p>
+      </div>
       <svg id="ruler" viewBox="0 0 360 74" role="img" aria-label="The measured movement and its error bar on a scale"></svg>
       <div class="buttons">
         <button id="next" type="button">Next patch</button>
@@ -36,15 +39,15 @@
     <div class="parts">
       <figure><canvas id="a" width="130" height="130" role="img" aria-label="The May 2022 patch"></canvas><figcaption>2022</figcaption></figure>
       <figure><canvas id="b" width="130" height="130" role="img" aria-label="The May 2024 patch"></canvas><figcaption>2024</figcaption></figure>
-      <figure><canvas id="score" width="41" height="41" role="img" aria-label="How well each shift matches; the brightest is the best"></canvas><figcaption>Every shift tried, best one ringed</figcaption></figure>
+      <figure><canvas id="score" width="41" height="41" role="img" aria-label="How well the shifts around the best one match"></canvas><figcaption id="score-says">Match scores, centered on the best shift</figcaption></figure>
     </div>
   </div>
   <p class="small"><span id="status">Loading the patches</span> The error bar was worked out ahead of time. Each patch is 77 m of ground across. These <span id="many"></span> patches were picked to show every kind of result, and to avoid homes, so they aren't the tool's success rate.</p>
 </section>
 
 <section id="tested">
-  <h2>Tested once, on survey points it had never seen</h2>
-  <p>The city measures the slide with GPS markers. I locked half of the usable ones away until the method was frozen, then scored it a single time.</p>
+  <h2>Tested once, on survey markers it was never tuned on</h2>
+  <p>The city measures the slide with GPS markers. I locked half of the usable ones away until the method was frozen, then scored it a single time. They weren't secret from the start: the research before this project had read the whole survey. But no number in the method was set using the hidden half. The city surveys on its own dates, so each survey number here is a straight-line estimate for the days of the photos.</p>
   <p class="score"><span data-from="docs/results/gate-c-sealed.txt">15</span> hidden markers had moved more than a meter. The tool answered <span data-from="docs/results/gate-c-sealed.txt">13</span> of them, and all <span data-from="docs/results/gate-c-sealed.txt">13</span> were inside its error bar. The middle error was <span data-from="docs/results/gate-c-sealed.txt">0.31 m</span>. For the other <span data-from="docs/results/gate-c-sealed.txt">2</span> it said it couldn't tell.</p>
   <p>It held up in a small test. A tool that is right only <span data-from="docs/gate-c.md">80%</span> of the time would do this well about once in <span data-from="docs/gate-c.md">18</span> tries, and the markers sit close together. The test covers movement north and south, the main direction of the slide.</p>
 </section>
@@ -77,7 +80,7 @@
   <ol>
     <li><canvas data-step="photos" width="264" height="130"></canvas><p><b>Take the same patch from both photos.</b> They were flown on May 11, 2022 and May 6, 2024. One pixel is 0.6 m of ground.</p></li>
     <li><canvas data-step="before" width="130" height="130"></canvas><p><b>Lay one on the other.</b> If the ground moved, edges show twice, once in each color.</p></li>
-    <li><canvas data-step="score" width="123" height="123"></canvas><p><b>Try every shift up to 12 m.</b> The code compares edges, not brightness, because the light and the grass change between years. The peak gives the shift to a fraction of a pixel.</p></li>
+    <li><canvas data-step="score" width="123" height="123"></canvas><p><b>Try every shift up to 12 m.</b> The code compares edges, not brightness, because the light and the grass change between years. The best score gives the shift to a fraction of a pixel. The picture shows the scores around it: one clear peak is a good sign.</p></li>
     <li><canvas data-step="after" width="130" height="130"></canvas><p><b>Subtract what still ground shows.</b> The photos themselves are placed slightly wrong. Ground outside the slide shows by how much. For this patch it is <span id="offset"></span>.</p></li>
     <li><svg data-step="ruler" viewBox="0 0 360 74" aria-hidden="true"></svg><p><b>Give a bar, or refuse.</b> Nine warning signs, such as a close second-best match, set the width of the bar. If it would be wider than 1.5 m each way, the tool says it can't tell.</p></li>
   </ol>
@@ -95,7 +98,7 @@
       <tr><th scope="row">"Nothing moved"</th><td data-from="docs/results/gate-c-sealed.txt">0 of 13</td><td data-from="docs/results/gate-c-sealed.txt">4.47 m</td></tr>
     </tbody>
   </table>
-  <p>I also trained a neural network to decide which matches to trust. It beat a simple rule by <span data-from="docs/gate-a.md">17.2%</span>, and I had said beforehand that it needed <span data-from="docs/gate-a.md">20%</span> to be worth its complexity. So the simple rule is what runs here.</p>
+  <p>I also trained models to decide which matches to trust. I had said beforehand that one needed to beat a simple rule by <span data-from="docs/gate-a.md">20%</span> to be worth its complexity. Boosted trees managed <span data-from="docs/gate-a.md">9.4%</span>, and a neural network <span data-from="docs/gate-a.md">17.2%</span>. So the tool uses simple rules, and so do its error bars.</p>
 </section>
 
 <section id="failures">
@@ -106,9 +109,9 @@
     <li><b>East and west are weak.</b> In the first plan both directions had to be right at once. On the hidden markers the tool gave only <span data-from="docs/results/gate-c-sealed.txt">3</span> such answers, too few to judge. I narrowed the claim to north and south before opening them.</li>
     <li><b>It was wrong at one of the markers used while building.</b> The chart shows all <span data-from="docs/results/gate-c-opened.txt">13</span> it answered that had moved more than a meter: <span data-from="docs/results/gate-c-opened.txt">12</span> inside the bar, one outside. It's also one of the patches at the top.
       <figure class="chart"><svg id="errors" role="img" aria-label="The error at each marker used while building, against its error bar"></svg>
-      <figcaption>Each row is one marker, in no order of place. The line is the error bar, the dot is how far off the tool was.</figcaption></figure></li>
+      <figcaption>Each dot is one marker, sorted by error. The lighter band is the error bar, drawn at the same width for all.</figcaption></figure></li>
     <li><b>A photo can be wrong too.</b> On one test hill the two photos disagree in strips, by about a meter from one strip to the next. No matcher can know that from a single patch.</li>
-    <li><b>Still ground on one side isn't enough.</b> An early version gave confident wrong answers when all the still ground lay on one side of the slide. It now refuses.</li>
+    <li><b>Still ground on one side isn't enough.</b> With still ground on only one side of a test hill, the tool gave mostly wrong answers and refused none of them. I found that after scoring it. It now refuses such places.</li>
   </ul>
 </section>
 </main>

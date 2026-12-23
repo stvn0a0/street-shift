@@ -68,6 +68,19 @@ def patch_entry(a: np.ndarray, b: np.ndarray, t: Table, each: Each, i: int, kind
     return entry, b"".join(c.tobytes() for c in cuts)
 
 
+def reads_right(entry: dict) -> bool:
+    """Whether the rounded numbers a visitor sees lead to the same verdict as the exact ones."""
+    if entry.get("truth") is None or entry["south"] is None:
+        return True
+    off = abs(round(round(entry["south"], 1) - round(entry["truth"], 1), 1))
+    return (off <= round(entry["bar"], 1)) == entry["inside"]
+
+
+def shares_of_bar(off_m, bars_m) -> list[float]:
+    """Each error as a share of its own bar, sorted. The bar itself stays out: beside it, a reading could be worked out."""
+    return sorted(round(float(o / b), 2) for o, b in zip(off_m, bars_m))
+
+
 def totals(text: str) -> dict:
     """The published totals of the test on the sealed markers, from its saved printout."""
     first = re.search(r"^(\d+) markers", text, re.M)

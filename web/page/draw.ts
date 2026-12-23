@@ -57,10 +57,10 @@ export function scores(canvas: HTMLCanvasElement, score: Float32Array | null): v
 /** North to the left, south to the right: the error bar, the answer, and what is known about this place. */
 export function ruler(svg: SVGSVGElement, south: number | null, bar: number | null, truth?: number, name = ""): void {
   const [low, high] = [-6, 8], x = (m: number) => 12 + ((Math.min(high, Math.max(low, m)) - low) / (high - low)) * 336;
-  let marks = `<line x1="12" x2="348" y1="42" y2="42" stroke="#5a5a5a"/>`;
+  let marks = `<line x1="12" x2="348" y1="42" y2="42" stroke="#8f8f8f"/>`;
   for (let m = low; m <= high; m += 2) {
     const [at, anchor, word] = m === low ? [0, "start", "6 m north"] : m === high ? [360, "end", "8 m south"] : [x(m), "middle", m === low + 2 || m === high - 2 ? "" : String(Math.abs(m))];
-    marks += `<line x1="${x(m)}" x2="${x(m)}" y1="42" y2="${m ? 47 : 52}" stroke="${m ? "#5a5a5a" : "#f0f0f0"}"/><text x="${at}" y="66" text-anchor="${anchor}">${word}</text>`;
+    marks += `<line x1="${x(m)}" x2="${x(m)}" y1="42" y2="${m ? 47 : 52}" stroke="${m ? "#8f8f8f" : "#f0f0f0"}"/><text x="${at}" y="66" text-anchor="${anchor}">${word}</text>`;
   }
   if (south !== null && bar !== null)
     marks += `<line x1="${x(south - bar)}" x2="${x(south + bar)}" y1="26" y2="26" stroke="#f0f0f0" stroke-width="3"/><circle cx="${x(south)}" cy="26" r="6" fill="#f0f0f0"/>`;

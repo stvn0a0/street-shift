@@ -5,7 +5,7 @@ import pytest
 
 from streetshift import survey
 from streetshift.nearby import rows
-from streetshift.page import map_cells, patch_entry, pick, totals
+from streetshift.page import map_cells, patch_entry, pick, reads_right, shares_of_bar, totals
 from streetshift.slide import answer_each, measure_at, measure_grid
 from tests.test_slide import A, Flat, moved, split
 
@@ -124,3 +124,15 @@ def test_page_numbers_match_results():
 def test_every_number_in_the_results_says_where_it_is_from():
     bare = re.sub(r'<\w+ data-from="[^"]+">[^<]+<|<svg.*?</svg>|<[^>]+>', " ", page_sections(), flags=re.S)
     assert not re.findall(r"\d", bare)
+
+
+def test_shown_numbers_agree_with_the_verdict():
+    assert not reads_right(dict(south=-1.33, bar=0.67, truth=-0.7, inside=False))  # reads as 1.3 - 0.7 = 0.6, inside 0.7
+    assert reads_right(dict(south=0.78, bar=0.64, truth=2.2, inside=False))
+    assert reads_right(dict(south=4.08, bar=0.73, truth=4.2, inside=True))
+    assert reads_right(dict(south=None, bar=None))
+
+
+def test_chart_cannot_be_joined_with_the_patches():
+    rows = shares_of_bar([0.09, -1.44, 0.3], [1.08, 0.64, 0.6])
+    assert rows == [-2.25, 0.08, 0.5]  # sorted, and no bar beside them
