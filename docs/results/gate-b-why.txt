@@ -1,0 +1,13 @@
+Topanga                  train     | neig in 80% (E 88% S 88%) ans 53% | logi in 86% (E 92% S 93%) ans 43% | shared 1 km error E 0.42 S 0.12 m, max 0.86 | leftover 90% E 0.69 S 0.42
+Hollywood Hills          train     | neig in 67% (E 69% S 94%) ans 29% | logi in 77% (E 78% S 98%) ans 20% | shared 1 km error E 0.45 S 0.09 m, max 0.83 | leftover 90% E 1.72 S 0.40
+Whittier hills           train     | neig in 70% (E 73% S 94%) ans 16% | logi in 84% (E 85% S 99%) ans 9% | shared 1 km error E 0.64 S 0.09 m, max 1.60 | leftover 90% E 2.02 S 0.39
+La Jolla                 train     | neig in 75% (E 96% S 79%) ans 60% | logi in 72% (E 95% S 75%) ans 61% | shared 1 km error E 0.19 S 0.15 m, max 0.42 | leftover 90% E 0.55 S 0.55
+Ventura hills            train     | neig in 70% (E 74% S 92%) ans 38% | logi in 78% (E 80% S 96%) ans 29% | shared 1 km error E 0.50 S 0.12 m, max 1.01 | leftover 90% E 1.20 S 0.36
+Orinda hills             train     | neig in 89% (E 98% S 91%) ans 74% | logi in 92% (E 98% S 94%) ans 66% | shared 1 km error E 0.12 S 0.08 m, max 0.27 | leftover 90% E 0.50 S 0.40
+Laguna Beach hills       tune      | neig in 85% (E 91% S 94%) ans 61% | logi in 86% (E 90% S 95%) ans 59% | shared 1 km error E 0.22 S 0.12 m, max 0.43 | leftover 90% E 0.81 S 0.33
+Santa Barbara foothills  calibrate | neig in 87% (E 95% S 90%) ans 60% | logi in 90% (E 96% S 94%) ans 53% | shared 1 km error E 0.17 S 0.15 m, max 0.41 | leftover 90% E 0.66 S 0.39
+San Luis Obispo          calibrate | neig in 93% (E 99% S 94%) ans 88% | logi in 90% (E 96% S 93%) ans 92% | shared 1 km error E 0.15 S 0.11 m, max 0.32 | leftover 90% E 0.37 S 0.37
+Malibu hills             test      | neig in 51% (E 58% S 84%) ans 54% | logi in 58% (E 64% S 89%) ans 44% | shared 1 km error E 0.64 S 0.17 m, max 1.22 | leftover 90% E 1.93 S 0.39
+La Canada foothills      test      | neig in 77% (E 82% S 94%) ans 53% | logi in 76% (E 78% S 96%) ans 50% | shared 1 km error E 0.47 S 0.12 m, max 0.86 | leftover 90% E 0.74 S 0.34
+San Clemente             test      | neig in 89% (E 96% S 93%) ans 60% | logi in 90% (E 94% S 95%) ans 57% | shared 1 km error E 0.17 S 0.09 m, max 0.33 | leftover 90% E 0.66 S 0.37
+Pacifica                 test      | neig in 85% (E 90% S 94%) ans 69% | logi in 86% (E 91% S 95%) ans 66% | shared 1 km error E 0.33 S 0.08 m, max 0.61 | leftover 90% E 0.56 S 0.32

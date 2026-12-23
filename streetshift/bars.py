@@ -34,8 +34,13 @@ def coverage(t: Table, a: Answers) -> float:
 
 def find_scale(t: Table, rule) -> float:
     """The smallest scaling that keeps the promise on this ground. Wider bars also mean more refusals."""
+    return find_even_scale([t], rule)
+
+
+def find_even_scale(tables: list[Table], rule) -> float:
+    """The same over several areas, where each area counts equally however many answers it gives."""
     for scale in SCALES:
-        if coverage(t, answer(t, rule, scale)) >= PROMISE:
+        if np.mean([coverage(t, answer(t, rule, scale)) for t in tables]) >= PROMISE:  # no answers at all: never true
             return float(scale)
     raise ValueError(f"no scale up to {SCALES[-1]} puts {PROMISE:.0%} of the answers inside")
 

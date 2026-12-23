@@ -66,3 +66,23 @@ def test_reasons_only_when_a_signal_supports_them():
     t.ratio[:], t.neighbor_px[:] = [1.01, 3, 0, 3], [1, 4.9, 1, 1]
     assert reasons(t, train) == ["two positions score almost the same", "neighbors disagree", "too little to see here",
                                  "the model isn't confident here"]
+
+
+def test_every_area_counts_the_same():
+    from streetshift.bars import find_even_scale
+
+    easy, hard = made_up(20_000, seed=1), made_up(1_000, seed=2)
+    hard.error_m *= 2  # its bars are half as wide as they should be
+    tables, rule = [easy, hard], Known(0.6)
+    scale = find_even_scale(tables, rule)
+    each = [coverage(t, answer(t, rule, scale)) for t in tables]
+    assert np.mean(each) == pytest.approx(0.90, abs=0.01) and scale > find_scale(easy, rule) + 0.1
+
+
+def test_an_area_with_no_answers_fails_the_scale():
+    from streetshift.bars import find_even_scale
+
+    blank = made_up(1_000)
+    blank.ratio[:] = 0
+    with pytest.raises(ValueError, match="no scale"):
+        find_even_scale([made_up(), blank], Known())

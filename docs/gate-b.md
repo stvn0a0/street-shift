@@ -1,5 +1,7 @@
 # Gate B: are the error bars right on hills?
 
+**Verdict: MISS. 76.9% of the answers were inside their bars (95% interval 73.3 to 80.1%). The line was 85%.** Run once, on 2026-12-23. The repair's result is at the end.
+
 ## Fixed before scoring (2026-12-23)
 
 **Rule: comparing with neighbors. Scale: 1.09.** Set on Santa Barbara foothills and San Luis Obispo, which nothing had learned from: 86,137 matches, each area in 8 versions, half stretched and half sliding.
@@ -18,3 +20,36 @@ Logistic was to stay unless neighbors could answer over one percentage point mor
 - **If it misses:** one repair, written down first, scored on Thousand Oaks hills and Santa Cruz foothills.
 - **Not fully fresh:** the errors on these four areas were seen at gate A. Their bars never were.
 - Command, run once: `python -m eval.gate_b`
+
+## Result
+
+Neighbors, scale 1.09, answered 59.1% of patches.
+
+| Area | Inside | Answered |
+|---|---|---|
+| Malibu hills | **51.0%** | 53.5% |
+| La Canada foothills | **77.3%** | 53.0% |
+| San Clemente | 89.0% | 59.9% |
+| Pacifica | 85.5% | 69.4% |
+
+With their own scales, logistic had 79.1% inside and peak ratio 76.3%, so another rule wouldn't have passed either. Stretching isn't the cause: plain ground had 79.2% inside.
+
+## Why it missed
+
+**The photos themselves are slightly misplaced, over stretches of about a kilometer, mostly east-west.** Every patch nearby is off by the same amount, so matches look good and neighbors agree on the same wrong answer. The spread of this shared error, east-west:
+
+| | Shared error |
+|---|---|
+| Calibration: Santa Barbara, San Luis Obispo | 0.17, 0.15 m |
+| San Clemente, Pacifica | 0.17, 0.33 m |
+| La Canada, Malibu | 0.47, 0.64 m |
+
+The two calibration areas happened to be among the calmest of the 13. Their 86,137 matches are really only two samples of how well a photo can be placed. (`docs/results/gate-b-why.txt`)
+
+## The one repair, written before scoring it
+
+- **Change:** set the bars on all 13 used areas instead of two, each counting the same however many answers it gives. Nothing else about the method changes. The rule is picked again in the same way: logistic answers 44.7%, neighbors 40.4%, so **logistic, scale 1.44**.
+- **Checked by leaving out one area at a time:** about 90% inside on average, with only Malibu under 80% (69%). Two fancier repairs did no better: scaling east-west by itself, and adding a fixed amount for misplaced photos.
+- **Cost:** far fewer answers.
+- **Weak spots:** six of the 13 areas also trained the rule. The spare areas' errors were seen at gate A, where a third of Santa Cruz was 2 to 10 m off, so a miss there is quite possible. The repair wasn't changed because of that.
+- **Scored once** on Thousand Oaks hills and Santa Cruz foothills, same line: 85 to 95% inside together, neither under 80%.

@@ -1,0 +1,4 @@
+  peak       scale 1.47 | answers 34.7% | inside 90.1%, worst area 79.4%
+  logistic   scale 1.44 | answers 44.7% | inside 90.0%, worst area 70.6%
+  neighbors  scale 1.58 | answers 40.4% | inside 90.1%, worst area 70.4%
+chosen: logistic
