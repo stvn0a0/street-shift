@@ -6,7 +6,7 @@ from streetshift.areas import AREAS
 from streetshift.dataset import build
 
 SEED = 20261222
-EARLY_TRAIN = ("Topanga", "Hollywood Hills", "Whittier hills")
+TRAIN = tuple(a.name for a in AREAS if a.split == "train")
 BY_NAME = {a.name: a for a in AREAS}
 
 
@@ -25,7 +25,7 @@ def describe(name: str, t) -> None:
 
 
 if __name__ == "__main__":
-    for name, t in zip([n for n in EARLY_TRAIN for _ in range(2)], training_tables(EARLY_TRAIN)):
+    for name, t in zip([n for n in TRAIN for _ in range(2)], training_tables(TRAIN)):
         describe(name, t)
     describe("Laguna Beach hills", scoring_table("Laguna Beach hills"))
     describe("Laguna, sliding", scoring_table("Laguna Beach hills", sliding=True))
