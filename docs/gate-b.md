@@ -65,7 +65,7 @@ Logistic, scale 1.44, answered 58.4% of patches.
 | Thousand Oaks hills | 77.8% | 38.0% | 0.0% |
 | Santa Cruz foothills | 72.6% | 78.2% | **6.8%** |
 
-With its own repaired scale, the neighbors rule had 86.0% inside, but Thousand Oaks or Santa Cruz was at 79.0%, so it would have missed the 80% line for single areas. It had no vote.
+With its own repaired scale, the neighbors rule had 86.0% inside, but its worse area was at 79.0%, so it would have missed the 80% line for single areas. It had no vote.
 
 ## What this means
 
