@@ -1,0 +1,33 @@
+import numpy as np
+import pytest
+import torch
+
+from streetshift.fast import match
+from streetshift.pairs import warp
+from tests.test_match import centers, ground
+
+
+def test_known_shift():
+    a = ground()
+    b = warp(a, lambda x, y: (torch.full_like(x, 7.3), torch.full_like(y, -4.6)))
+    m = match(a, b, *centers())
+    assert np.abs(m.shift - [7.3, -4.6]).max() < 0.1
+    np.testing.assert_allclose(m.score_map[:, 20, 20], 1, atol=1e-5)
+
+
+def test_blank_is_no_answer():
+    a, b = ground(), ground()
+    b[200:500, 200:500] = 0
+    m = match(a, b, [350], [350])
+    assert (m.shift == 0).all() and m.ratio[0] == 0 and np.isfinite(m.score_map).all()
+
+
+@pytest.mark.parametrize("x, y", [(63, 300), (300, 63), (10_000, 300)])
+def test_edge_patch_is_refused(x, y):
+    with pytest.raises(ValueError, match="patch reaches outside the photo"):
+        match(ground(), ground(), [x], [y])
+
+
+def test_no_patches():
+    m = match(ground(), ground(), [], [])
+    assert m.shift.shape == (0, 2) and m.ratio.shape == (0,) and m.score_map.shape == (0, 41, 41)

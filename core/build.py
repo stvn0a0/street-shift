@@ -10,8 +10,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "build"
+P, I = ctypes.c_void_p, ctypes.c_int
 FLAGS = ["-std=c++20", "-O3", "-Wall", "-Wextra", "-Werror", "-s"]
-EXPORTS = ("street_fft2",)
+EXPORTS = ("street_fft2", "street_match")
 
 
 def build() -> tuple[Path, Path]:
@@ -43,5 +44,6 @@ def compile_to(out: Path, extra: list[str]) -> None:
 @functools.cache
 def library() -> ctypes.CDLL:
     lib = ctypes.CDLL(str(build()[0]))
-    lib.street_fft2.argtypes, lib.street_fft2.restype = [ctypes.c_void_p, ctypes.c_int], None
+    lib.street_fft2.argtypes, lib.street_fft2.restype = [P, I], None
+    lib.street_match.argtypes, lib.street_match.restype = [P, P, I, P, P, I, P], None
     return lib
