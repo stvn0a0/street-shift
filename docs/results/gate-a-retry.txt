@@ -1,0 +1,97 @@
+loss on Laguna Beach: {'network 0': -1.0221, 'network 1': -1.0254, 'network 2': -1.027} | judged: network 2
+
+## ALL AREAS, the deciding table: 22774 matches, 90% miss of all of them 5.62 m
+  fixed          5.537 (40%)   5.565 (60%)   5.661 (80%)
+  peak           2.480 (40%)   2.373 (60%)   2.465 (80%)
+  backward       2.296 (40%)   2.413 (60%)   2.787 (80%)
+  neighbors      1.154 (40%)   1.347 (60%)   1.995 (80%)
+  logistic       0.995 (40%)   1.361 (60%)   2.029 (80%)
+  network 0      0.816 (40%)   1.183 (60%)   1.830 (80%)
+  network 1      0.814 (40%)   1.172 (60%)   1.879 (80%)
+  network 2      0.763 (40%)   1.116 (60%)   1.802 (80%)
+  trees          0.988 (40%)   1.357 (60%)   1.981 (80%)
+  perfect        0.476 (40%)   0.835 (60%)   1.551 (80%)
+  network 0: 12.2% better than neighbors, 95% interval 4.8% to 20.1%
+  network 1: 13.0% better than neighbors, 95% interval 6.9% to 20.9%
+  network 2: 17.2% better than neighbors, 95% interval 10.9% to 24.6%
+  trees: -0.8% better than neighbors, 95% interval -68.0% to 16.7%
+
+VERDICT (network 2): MISS
+  kept: Santa Cruz foothills x 3416 y 3992, miss 0.42 m, more trusted than 70% of matches
+  refused: Thousand Oaks hills x 1112 y 3864, miss 26.93 m, more trusted than 0% of matches
+  wrong: Santa Cruz foothills x 1304 y 2584, miss 8.08 m, more trusted than 41% of matches
+
+## Thousand Oaks hills: 11476 matches, 90% miss of all of them 7.44 m
+  fixed          7.647 (40%)   7.493 (60%)   7.545 (80%)
+  peak           1.425 (40%)   1.682 (60%)   2.304 (80%)
+  backward       3.135 (40%)   2.678 (60%)   2.543 (80%)
+  neighbors      1.463 (40%)   1.512 (60%)   1.984 (80%)
+  logistic       1.174 (40%)   1.415 (60%)   1.918 (80%)
+  network 0      1.127 (40%)   1.327 (60%)   1.824 (80%)
+  network 1      1.116 (40%)   1.353 (60%)   1.848 (80%)
+  network 2      1.087 (40%)   1.324 (60%)   1.830 (80%)
+  trees          1.104 (40%)   1.307 (60%)   1.866 (80%)
+  perfect        0.705 (40%)   1.083 (60%)   1.775 (80%)
+  network 0: 6.2% better than logistic, 95% interval 1.7% to 10.5%
+  network 1: 4.4% better than logistic, 95% interval 0.3% to 9.0%
+  network 2: 6.4% better than logistic, 95% interval 2.3% to 10.6%
+  trees: 7.6% better than logistic, 95% interval 3.4% to 12.5%
+
+## Santa Cruz foothills: 11298 matches, 90% miss of all of them 4.88 m
+  fixed          4.645 (40%)   4.787 (60%)   4.883 (80%)
+  peak           1.730 (40%)   2.468 (60%)   3.238 (80%)
+  backward       1.086 (40%)   1.449 (60%)   2.465 (80%)
+  neighbors      0.678 (40%)   0.873 (60%)   1.581 (80%)
+  logistic       0.620 (40%)   0.919 (60%)   1.724 (80%)
+  network 0      0.487 (40%)   0.666 (60%)   1.377 (80%)
+  network 1      0.505 (40%)   0.672 (60%)   1.322 (80%)
+  network 2      0.494 (40%)   0.644 (60%)   1.332 (80%)
+  trees          0.547 (40%)   1.043 (60%)   2.595 (80%)
+  perfect        0.359 (40%)   0.538 (60%)   1.165 (80%)
+  network 0: 23.7% better than neighbors, 95% interval 15.4% to 35.9%
+  network 1: 23.1% better than neighbors, 95% interval 14.8% to 36.6%
+  network 2: 26.2% better than neighbors, 95% interval 16.1% to 38.4%
+  trees: -19.5% better than neighbors, 95% interval -148.8% to 16.7%
+
+## Stretched and turned ground: 18315 matches, 90% miss of all of them 5.80 m
+  fixed          5.711 (40%)   5.853 (60%)   5.882 (80%)
+  peak           2.624 (40%)   2.517 (60%)   2.552 (80%)
+  backward       3.448 (40%)   2.947 (60%)   3.150 (80%)
+  neighbors      1.345 (40%)   1.616 (60%)   2.203 (80%)
+  logistic       1.494 (40%)   1.856 (60%)   2.229 (80%)
+  network 0      1.053 (40%)   1.606 (60%)   2.141 (80%)
+  network 1      1.003 (40%)   1.531 (60%)   2.127 (80%)
+  network 2      1.001 (40%)   1.499 (60%)   2.094 (80%)
+  trees          1.333 (40%)   1.723 (60%)   2.186 (80%)
+  perfect        0.476 (40%)   0.826 (60%)   1.592 (80%)
+  network 0: 0.6% better than neighbors, 95% interval -11.9% to 12.0%
+  network 1: 5.3% better than neighbors, 95% interval -4.7% to 17.5%
+  network 2: 7.3% better than neighbors, 95% interval -3.8% to 18.8%
+  trees: -6.6% better than neighbors, 95% interval -27.0% to 5.3%
+
+## Made-up sliding ground: 22761 matches, 90% miss of all of them 5.05 m
+  fixed          4.873 (40%)   4.945 (60%)   5.074 (80%)
+  peak           2.528 (40%)   2.359 (60%)   2.507 (80%)
+  backward       1.972 (40%)   2.127 (60%)   2.497 (80%)
+  neighbors      1.200 (40%)   1.385 (60%)   2.005 (80%)
+  logistic       1.034 (40%)   1.397 (60%)   2.055 (80%)
+  network 0      0.857 (40%)   1.227 (60%)   1.887 (80%)
+  network 1      0.853 (40%)   1.197 (60%)   1.907 (80%)
+  network 2      0.808 (40%)   1.180 (60%)   1.844 (80%)
+  trees          1.040 (40%)   1.420 (60%)   2.030 (80%)
+  perfect        0.485 (40%)   0.850 (60%)   1.546 (80%)
+  network 0: 11.4% better than neighbors, 95% interval 2.8% to 18.5%
+  network 1: 13.5% better than neighbors, 95% interval 6.2% to 19.9%
+  network 2: 14.8% better than neighbors, 95% interval 8.9% to 21.7%
+  trees: -2.6% better than neighbors, 95% interval -59.1% to 13.4%
+
+## Matching error with no refusing: median, 90%, share over 1 m
+  one shift  ours               0.74 m  5.62 m  40%
+  one shift  plain correlation  1.25 m  11.19 m  55%
+  one shift  RAFT               0.85 m  3.23 m  46%
+  stretched  ours               0.73 m  5.80 m  40%
+  stretched  plain correlation  1.18 m  11.17 m  54%
+  stretched  RAFT               1.00 m  3.81 m  50%
+  sliding    ours               0.75 m  5.05 m  41%
+  sliding    plain correlation  1.22 m  9.63 m  55%
+  sliding    RAFT               0.84 m  3.15 m  45%

@@ -1,0 +1,13 @@
+
+## Gate A, four areas
+  network 0: 0.873 m, with the photos hidden 0.879 m | against trees 8.9% (4.5% to 15.4%)
+  network 1: 0.858 m, with the photos hidden 0.856 m | against trees 10.5% (5.9% to 18.3%)
+  network 2: 0.871 m, with the photos hidden 0.889 m | against trees 9.1% (4.2% to 16.7%)
+
+## Retry, two areas
+  network 0: 1.183 m, with the photos hidden 1.131 m | against trees 12.8% (-2.0% to 46.0%)
+  network 1: 1.172 m, with the photos hidden 1.119 m | against trees 13.7% (-2.1% to 49.2%)
+  network 2: 1.116 m, with the photos hidden 1.116 m | against trees 17.8% (3.2% to 50.7%)
+  Thousand Oaks hills: 0.7% of matches with a clear peak miss by over 3 m
+  Santa Cruz foothills: 12.6% of matches with a clear peak miss by over 3 m
+  without the western 35% of Santa Cruz: network 2 is 10.0% better than logistic (5.4% to 16.3%)
