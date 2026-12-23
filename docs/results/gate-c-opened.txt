@@ -1,0 +1,17 @@
+18 opened markers in 10 cells
+still ground: 8441 places, width 3.2 
+the slide: north-south answered at 75% of 3059 places
+
+  north-south                        moved over 1 m 16 | answered 13 | right 92% | middle error 0.25 m | PASS
+
+No vote
+  both directions, the first plan    moved over 1 m 16 | answered  4 | right 75% | middle error 0.78 m | TOO FEW TO JUDGE
+  east-west                          moved over 1 m 16 | answered  4 | right 100% | middle error 0.32 m 
+  east-west, bars up to 3 m          moved over 1 m 16 | answered 10 | right 90% | middle error 0.61 m 
+  guess 1.7 m south everywhere       moved over 1 m 16 | answered 13 | right 15% | middle error 1.83 m 
+  guess that nothing moved           moved over 1 m 16 | answered 13 | right 8% | middle error 3.57 m 
+
+Right, cell by cell (400 m, in no order of place): 3 of 3, 3 of 3, 2 of 2, 2 of 2, 1 of 1, 1 of 1, 0 of 1
+north-south bars 0.58 to 1.33 m each way, middle 0.78 | steady error -0.15 m (plus is too far south)
+
+Go on
