@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "build"
 P, I = ctypes.c_void_p, ctypes.c_int
 FLAGS = ["-std=c++20", "-O3", "-Wall", "-Wextra", "-Werror", "-s"]
-EXPORTS = ("street_fft2", "street_match")
+EXPORTS = ("street_room_a", "street_room_b", "street_match_room")
 
 
 def build() -> tuple[Path, Path]:
@@ -25,7 +25,7 @@ def build() -> tuple[Path, Path]:
     if not native.exists():
         compile_to(native, ["-shared", *code])
     if not wasm.exists():
-        compile_to(wasm, ["-msimd128", "-target", "wasm32-wasi", "-mexec-model=reactor",
+        compile_to(wasm, ["-msimd128", "-target", "wasm32-wasi", "-mexec-model=reactor", "-Wl,-z,stack-size=2097152",
                           *(f"-Wl,--export={name}" for name in EXPORTS), *code])
     return native, wasm
 

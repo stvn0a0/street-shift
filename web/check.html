@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matcher check</title>
+<style>body { background: #111; color: #ddd; font: 16px system-ui; margin: 1rem; overflow-wrap: anywhere }</style>
+<p id="out">Working</p>
+<script type="module">
+  // Not the public page. It runs the matcher on test patches and shows the answers.
+  import { CUT, loadMatcher } from "./match.mjs";
+  const read = async (name) => (await fetch(name)).arrayBuffer();
+  const [matcher, all] = [await loadMatcher(await read("matcher.wasm")), new Float32Array(await read("cuts.bin"))];
+  const size = CUT * CUT, answers = [], start = performance.now();
+  for (let at = 0; at < all.length; at += 2 * size)
+    answers.push(matcher.match(all.subarray(at, at + size), all.subarray(at + size, at + 2 * size)));
+  const each = (performance.now() - start) / answers.length;
+  document.querySelector("#out").textContent =
+    JSON.stringify({ width: innerWidth, ms: +each.toFixed(2), answers: answers.map((m) => [m.east, m.south, m.ratio]) });
+</script>
+</html>

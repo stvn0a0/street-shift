@@ -14,3 +14,7 @@ One run each, on a shared PC. The graphics card is far faster, so C++ isn't here
 - `core/match.cpp` follows `streetshift/match.py` step by step.
 - `core/build.py` builds both versions with one compiler that lives in the project's `.venv`.
 - Run the comparison: `python -m eval.agree`. Last output: `docs/results/cpp-agree.txt`.
+
+## In a browser
+
+The same C++ becomes a 20 KB WebAssembly file (`web/match.mjs` loads it). On 50 real patches in Edge, shifts matched the PC version within 0.00001 pixel. It needs no permissions and its memory doesn't grow over 1,000 matches. Not checked yet: a real phone, and how long one match takes there. That belongs to the page (milestone 6). `web/check.html` is a bare test page.

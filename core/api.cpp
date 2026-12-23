@@ -30,3 +30,15 @@ STREET_API void street_match(const float* a, const float* b, int width, const in
     }
 }
 static_assert(sizeof(street::Match) == (3 + 41 * 41) * sizeof(float));
+
+#ifdef __wasm__
+// A browser can't hand over its own memory, so it writes both patches into this room first.
+static std::array<float, street::CUT * street::CUT> room_a, room_b;
+static street::Match answer;
+STREET_API float* street_room_a() { return room_a.data(); }
+STREET_API float* street_room_b() { return room_b.data(); }
+STREET_API const street::Match* street_match_room() {
+    answer = street::match_patch(room_a, room_b);
+    return &answer;
+}
+#endif
