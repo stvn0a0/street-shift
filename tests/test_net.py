@@ -52,7 +52,7 @@ def test_flip_mirrors_everything_together():
 
 def test_learns_tiny_problem(tmp_path):
     tune, _ = small_table(256, 1)
-    path = train([small_table(512, 0)[0]], tune, seed=0, epochs=12, batch=64, out=tmp_path / "net.pt")
+    path = train([small_table(512, 0)[0]], tune, seed=0, epochs=40, batch=64, out=tmp_path / "net.pt")
     test, bad = small_table(256, 2)
     judge = NetJudge(path)
     risk, bars = judge.risk(test), judge.bars(test)

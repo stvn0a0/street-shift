@@ -2,6 +2,8 @@
 
 **Verdict: MISS. The boosted trees beat the best simple rule by 9.4% (95% interval 4.6 to 13.7%). They needed 20%.** Run once, on 2026-12-22.
 
+**The one retry, on two more unseen areas: MISS. The network beat the best simple rule by 17.2% (10.9 to 24.6%).** Run once, on 2026-12-23. As planned, the best simple rule goes into the product.
+
 Frozen before any test photo was downloaded:
 - Decides: the boosted trees, trained on the six training areas. Fingerprint of their answers on Laguna Beach: 47b22386c1028684.
 - Reported beside them, without a vote: three network runs. SHA-256 of their weights:
@@ -69,3 +71,32 @@ Frozen before the spare areas were downloaded. Judged: network 2 (loss on Laguna
 - *seed2.pt: e44cf1ccf71e621d50ddaaba2849fc890e9e3f031a3257e7619bed05b3e74083
 
 Run 1 was trained twice: the first attempt was cut off by a time limit in its last pass and thrown away.
+
+## The retry's result
+
+22,774 matches on Thousand Oaks hills and Santa Cruz foothills, most trusted 60%:
+
+| Method | Both areas | Better than the best simple rule | Thousand Oaks | Santa Cruz |
+|---|---|---|---|---|
+| Peak ratio | 2.37 m | | 1.68 m | 2.47 m |
+| Backward match | 2.41 m | | 2.68 m | 1.45 m |
+| Logistic with the wider view | 1.36 m | | 1.42 m | 0.92 m |
+| Neighbors (best simple rule here) | 1.35 m | | 1.51 m | 0.87 m |
+| **Network 2 (decides)** | **1.12 m** | **17.2% (10.9 to 24.6)** | 1.32 m | 0.64 m |
+| Networks 0 and 1 (no vote) | 1.18, 1.17 m | 12.2, 13.0% | 1.33, 1.35 m | 0.67, 0.67 m |
+| Boosted trees (no vote) | 1.36 m | -0.8% | 1.31 m | 1.04 m |
+| Perfect | 0.84 m | 38% | 1.08 m | 0.54 m |
+
+- On made-up sliding ground the judged network is 14.8% better (8.9 to 21.7). On stretched ground it is 7.3% better, and that interval includes zero (-3.8 to 18.8).
+- Matching error with no refusing (median, 90%): ours 0.74 and 5.62 m, RAFT 0.85 and 3.23 m, plain correlation 1.25 and 11.19 m. Our matcher is better on a typical match. RAFT has fewer huge misses here.
+
+![Kept, refused, wrong](gate-a-retry-examples.png)
+
+Top: a typical kept match, 0.42 m off. Middle: refused, 26.9 m off. Bottom: the worst mistake among the kept, 8.1 m off.
+
+## What milestone 1 found
+
+- **A small network does better than simple rules on hills it has never seen, by about 12 to 19%, on six areas.** That is less than the 20% set beforehand, so it counts as a miss.
+- **The boosted trees didn't hold up.** They matched the network at home and lost to it away from home both times.
+- **Some errors can't be seen in a patch.** In the bottom picture the two photos line up well, yet the answer is 8 m off. Across that forested hillside the 2022 and 2024 photos disagree by about 7 m, almost exactly east-west. Either the photos were placed wrongly there or the ground moved, and this data can't say which. A real landslide would look the same, so the error bars have to allow for it.
+- The rule that goes forward is logistic regression on nine warning signs. It is a very small trained model itself, so "no learning" would be the wrong way to describe the product.
