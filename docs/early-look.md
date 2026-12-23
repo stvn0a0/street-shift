@@ -46,3 +46,24 @@ I chose the wider view on 2026-12-22.
 - **Boosted trees** on the same signs are reported next to the network. They're a learned model, so they don't count as a simple rule, but if they do as well as the network, we say so.
 - **Go on to the real test only if** the middle of three runs is at least 15% better than the best rule on Laguna Beach, and no worse than the best rule on Laguna Beach with made-up sliding ground.
 - This doesn't use up gate A's one retry, because the test areas are still untouched.
+
+## Second early look: result
+
+**Verdict: a near miss. The middle run is 14.0% better than the best rule; the line was 15%. Work stopped here.** The sliding-ground condition was met.
+
+90th-percentile miss among the most trusted 60%, Laguna Beach:
+
+| Method | Still hills | Made-up sliding ground |
+|---|---|---|
+| Neighbors | 0.86 m | 0.87 m |
+| Logistic with the wider view (best rule) | 0.79 m | 0.80 m |
+| Network, 3 runs | 0.67, 0.68, 0.68 m | 0.68, 0.69, 0.70 m |
+| Boosted trees | 0.67 m | 0.68 m |
+| Knowing every error (the limit) | 0.59 m | 0.59 m |
+
+Gain over the best rule on still hills: runs 15.0%, 14.0%, 13.3%; trees 15.4%.
+
+- **The wider view was the missing piece.** Large errors fell from 0.86 to 0.68 m, and the gain holds on sliding ground.
+- **Boosted trees do as well as the network** with nine numbers and no photos. So far, looking at the photos adds nothing measurable.
+- **The network overfits.** Its best checkpoint comes after 3 or 4 of 8 passes, while the training loss keeps falling. More kinds of hills may help it; the other three training areas weren't used yet.
+- **The 20% line is close to the ceiling here.** A perfect method would be about 25% better than the best rule.
