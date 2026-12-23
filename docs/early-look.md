@@ -35,3 +35,14 @@ This was found on the tuning area after looking, so it is a lead, not a result.
 
 ## The catch
 On still hills, a patch that moves differently from its wider area is a photo error. On a landslide it can be real movement. A model given the wider area must also be trained on ground where blocks really move apart, or it will distrust exactly what we want to measure.
+
+# Second early look: the plan, written before running it
+
+I chose the wider view on 2026-12-22.
+
+- **New input:** how the 13 x 13 patches around each one moved (about 230 m each way), compared with the patch itself. The logistic rule gets a six-number summary of the same thing.
+- **New training ground:** half of the made-up pairs contain sliding areas: patches of hillside 300 m to 1.6 km across that move up to 12 pixels (7 m) on their own, some with sharp edges and some gradual.
+- **Room to win:** holding out one area at a time, the perfect score is only 23 to 38% below the logistic rule with the wider view. So 20% is possible but hard. The gate A line stays at 20%.
+- **Boosted trees** on the same signs are reported next to the network. They're a learned model, so they don't count as a simple rule, but if they do as well as the network, we say so.
+- **Go on to the real test only if** the middle of three runs is at least 15% better than the best rule on Laguna Beach, and no worse than the best rule on Laguna Beach with made-up sliding ground.
+- This doesn't use up gate A's one retry, because the test areas are still untouched.

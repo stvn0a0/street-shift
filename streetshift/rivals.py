@@ -5,6 +5,7 @@ two error bars in meters (east, south).
 """
 
 import numpy as np
+from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
@@ -16,8 +17,9 @@ BINS = 20
 
 
 def signals(t: Table) -> np.ndarray:
-    """The three warning signs on a log scale. The network gets exactly these too."""
-    return np.log(np.stack([np.maximum(t.ratio, 0.05), t.back_px + 0.05, t.neighbor_px + 0.05], 1))
+    """The warning signs on a log scale: three about the patch, six about the wider area. The network gets these too."""
+    near = np.stack([np.maximum(t.ratio, 0.05), t.back_px + 0.05, t.neighbor_px + 0.05], 1)
+    return np.log(np.concatenate([near, t.wide_signs + 0.05], 1))
 
 
 class Rival:
@@ -76,6 +78,17 @@ class Logistic(Rival):
 
     def risk(self, t: Table) -> np.ndarray:
         return self.model.decision_function(signals(t))
+
+
+class Trees(Rival):
+    """Boosted trees on the same signs. A learned model, so it is reported beside the network, not as a simple rule."""
+
+    def learn(self, train: Table) -> None:
+        self.model = HistGradientBoostingRegressor(max_iter=200, learning_rate=0.06, min_samples_leaf=200, random_state=0)
+        self.model.fit(signals(train), np.log(train.miss_m + 0.05))
+
+    def risk(self, t: Table) -> np.ndarray:
+        return self.model.predict(signals(t))
 
 
 RIVALS = {"fixed": Fixed, "peak": Peak, "backward": Backward, "neighbors": Neighbors, "logistic": Logistic}

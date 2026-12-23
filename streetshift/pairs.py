@@ -10,6 +10,7 @@ import torch.nn.functional as F
 LIMIT = 16.0  # pixels, each direction
 CELL = 512
 STRETCH, TURN, OFFSET = 0.01, np.radians(1.0), 4.0
+SLIDE_MOVE = 12.0  # pixels, about 7 m
 
 
 def device() -> str:
@@ -60,13 +61,38 @@ def cell_field(base, shape, rng, deform):
     return field
 
 
-def add_shift(a: np.ndarray, b: np.ndarray, seed: int, deform: bool) -> Added:
+def slide_field(shape, rng):
+    """One to three hillsides, 300 m to 1.6 km across, that each move on their own. Edges are sharp or gradual."""
+    blobs = []
+    for _ in range(rng.integers(1, 4)):
+        way, far = rng.uniform(0, 2 * np.pi), rng.uniform(2, SLIDE_MOVE)
+        blobs.append(dict(x=rng.uniform(0, shape[1]), y=rng.uniform(0, shape[0]), half=rng.uniform(250, 1330, 2),
+                          edge=np.exp(rng.uniform(np.log(5), np.log(300))), east=far * np.cos(way), south=far * np.sin(way)))
+
+    def field(x, y):
+        lib, east, south = (torch if torch.is_tensor(x) else np), 0.0, 0.0
+        for b in blobs:
+            r = lib.sqrt(((x - b["x"]) / b["half"][0]) ** 2 + ((y - b["y"]) / b["half"][1]) ** 2)
+            w = lib.clip((1 - r) * min(b["half"]) / b["edge"] + 0.5, 0, 1)
+            w = w * w * (3 - 2 * w)
+            east, south = east + w * b["east"], south + w * b["south"]
+        return east, south
+
+    return field
+
+
+def add_shift(a: np.ndarray, b: np.ndarray, seed: int, deform: bool, slide: bool = False) -> Added:
     rng = np.random.default_rng(seed)
-    total = rng.uniform(-LIMIT, LIMIT, 2)
+    total = rng.uniform(-LIMIT, LIMIT, 2) * (0.5 if slide else 1.0)  # leave room for the slide itself
     small = rng.uniform(-0.5, 0.5, 2)
     moved = "ab"[rng.integers(2)]
     shift_a, shift_b = (small + total, small) if moved == "a" else (small, small + total)
-    field_b = cell_field(shift_b, a.shape, rng, deform)
+    cells = cell_field(shift_b, a.shape, rng, deform)
+    sliding = slide_field(a.shape, rng) if slide else lambda x, y: (0.0, 0.0)
+
+    def field_b(x, y):
+        (e1, s1), (e2, s2) = cells(x, y), sliding(x, y)
+        return e1 + e2, s1 + s2
 
     def true_shift(xs, ys) -> np.ndarray:
         """Where ground seen at (xs, ys) in photo a went in photo b. NaN if too far, or lost in a crack."""

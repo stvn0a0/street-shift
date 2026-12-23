@@ -56,3 +56,15 @@ def test_either_photo_can_get_the_big_move():
     img = ground(300)
     moved_a = [add_shift(img, img, s, deform=False).moved == "a" for s in range(40)]
     assert 8 < sum(moved_a) < 32
+
+
+def test_sliding_ground_moves_on_its_own_and_is_exact():
+    img = ground(3000)
+    x, y = centers(3000)
+    pair = add_shift(img, img, 5, deform=False, slide=True)
+    true = pair.true_shift(x, y)
+    ok = np.isfinite(true).all(1)
+    spread = np.hypot(*(true[ok] - np.median(true[ok], 0)).T)
+    assert spread.max() > 2  # some ground really moves differently
+    diff = match(pair.a, pair.b, x[ok], y[ok]).shift - true[ok]
+    assert np.median(np.abs(diff)) < 0.1

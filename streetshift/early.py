@@ -11,11 +11,11 @@ BY_NAME = {a.name: a for a in AREAS}
 
 
 def training_tables(names) -> list:
-    return [build(BY_NAME[n], years, 8, 0.5, SEED) for n in names for years in ((2020, 2022), (2022, 2024))]
+    return [build(BY_NAME[n], years, 8, 0.5, SEED, slide_share=0.5) for n in names for years in ((2020, 2022), (2022, 2024))]
 
 
-def scoring_table(name: str):
-    return build(BY_NAME[name], (2022, 2024), 2, 0.0, SEED)
+def scoring_table(name: str, sliding: bool = False):
+    return build(BY_NAME[name], (2022, 2024), 2, 0.0, SEED, slide_share=float(sliding))
 
 
 def describe(name: str, t) -> None:
@@ -28,3 +28,4 @@ if __name__ == "__main__":
     for name, t in zip([n for n in EARLY_TRAIN for _ in range(2)], training_tables(EARLY_TRAIN)):
         describe(name, t)
     describe("Laguna Beach hills", scoring_table("Laguna Beach hills"))
+    describe("Laguna, sliding", scoring_table("Laguna Beach hills", sliding=True))

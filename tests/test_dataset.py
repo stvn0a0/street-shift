@@ -91,3 +91,27 @@ def test_plane_is_removed():
     shift = plane_at(true, x, y)
     shift[::10] += 15  # some bad matches must not matter
     np.testing.assert_allclose(fit_plane(x, y, shift), true, atol=0.02)
+
+
+def test_around_holds_neighbor_moves_relative_to_the_patch():
+    from streetshift.dataset import around_field
+
+    rows, cols = 15, 20
+    shift = np.zeros((rows * cols, 2))
+    shift[7 * cols + 10] = [3.0, -1.0]
+    f = around_field(shift, np.full(rows * cols, 2.0), rows, cols, np.array([7 * cols + 9, 0]))
+    assert f.shape == (2, 13, 13, 4)
+    np.testing.assert_allclose(f[0, 6, 7, :2], [3, -1])  # the odd one is one step east
+    np.testing.assert_allclose(f[0, 6, 6], [0, 0, np.log(2), 1], atol=1e-3)
+    assert (f[1, :6, :, 3] == 0).all() and (f[1, 6:, 6:, 3] == 1).all()  # nothing north of the first row
+
+
+def test_wide_signs_see_a_stretched_neighborhood():
+    from streetshift.dataset import wide_signs
+
+    f = np.zeros((2, 13, 13, 4), np.float32)
+    f[..., 3] = 1
+    f[1, ..., 0] = 4.0  # everything further out moved 4 pixels more
+    f[1, 5:8, 5:8, 0] = 0  # but the nearest neighbors agree
+    calm, stretched = wide_signs(f)
+    assert stretched[2] > 3.5 and calm[2] == 0

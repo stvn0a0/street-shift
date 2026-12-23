@@ -17,7 +17,8 @@ MARGIN = HALF + 24  # room for the patch wherever the search can move it
 BLOCK_M = 500
 LONELY = 20.0  # neighbor_px when there are too few neighbors to ask
 TABLES = Path("data/tables")
-BIG = ("patch_a", "patch_b", "score_map")
+BIG = ("patch_a", "patch_b", "score_map", "wide")
+REACH = 6  # patches each way in the wider view, about 230 m
 
 
 @dataclass
@@ -35,6 +36,8 @@ class Table:
     patch_a: np.ndarray | None  # (N, 128, 128) uint8
     patch_b: np.ndarray | None  # moved back by the measured shift, to the nearest pixel
     score_map: np.ndarray | None
+    wide: np.ndarray | None  # (N, 13, 13, 4) how the patches around moved, see around_field
+    wide_signs: np.ndarray  # (N, 6) a summary of it for the simple rules
 
     def __len__(self) -> int:
         return len(self.x)
@@ -47,7 +50,7 @@ class Table:
 def join(tables: list[Table]) -> Table:
     """Stack the small columns of several tables. Photos stay behind, because they are large."""
     small = {f.name: np.concatenate([getattr(t, f.name) for t in tables]) for f in fields(Table) if f.name not in BIG}
-    return Table(**small, patch_a=None, patch_b=None, score_map=None)
+    return Table(**small, patch_a=None, patch_b=None, score_map=None, wide=None)
 
 
 def grid_axis(length: int) -> np.ndarray:
@@ -91,6 +94,38 @@ def neighbor_gap(shift: np.ndarray, rows: int, cols: int) -> np.ndarray:
     return np.where(enough, gap, LONELY).ravel()
 
 
+def around_field(shift: np.ndarray, ratio: np.ndarray, rows: int, cols: int, which: np.ndarray) -> np.ndarray:
+    """For each chosen patch, the 13 x 13 patches around it: extra move east and south (pixels, compared with
+    the patch itself), log peak ratio, and 1 where there is a patch at all."""
+    side = 2 * REACH + 1
+    grid = np.zeros((rows + 2 * REACH, cols + 2 * REACH, 4), np.float32)
+    inner = grid[REACH : REACH + rows, REACH : REACH + cols]
+    inner[..., :2] = shift.reshape(rows, cols, 2)
+    inner[..., 2] = np.log(np.maximum(ratio, 0.05)).reshape(rows, cols)
+    inner[..., 3] = 1
+    r, c = np.divmod(which, cols)
+    steps = np.arange(side)
+    out = grid[(r[:, None] + steps)[:, :, None], (c[:, None] + steps)[:, None, :]]
+    out[..., :2] = (out[..., :2] - shift[which][:, None, None]) * out[..., 3:]
+    return out
+
+
+def wide_signs(wide: np.ndarray) -> np.ndarray:
+    """For rings 1-2, 3-4 and 5-6 steps out: how far their middle move is from the patch, and how much they disagree."""
+    far = np.maximum(*np.abs(np.mgrid[-REACH : REACH + 1, -REACH : REACH + 1]))
+    signs = []
+    for r in (2, 4, 6):
+        ring = (far > r - 2) & (far <= r)
+        move = np.where(wide[:, ring, 3:] > 0, wide[:, ring, :2], np.nan)
+        known = np.isfinite(move[..., 0]).sum(1) >= 3
+        gap, spread = np.full(len(wide), LONELY), np.full(len(wide), LONELY)
+        middle = np.nanmedian(move[known], axis=1)
+        gap[known] = np.hypot(*middle.T)
+        spread[known] = np.nanmedian(np.hypot(*(move[known] - middle[:, None]).transpose(2, 0, 1)), axis=1)
+        signs += [gap, spread]
+    return np.stack(signs, 1)
+
+
 def cut(img: np.ndarray, x: np.ndarray, y: np.ndarray) -> np.ndarray:
     out = np.empty((len(x), WINDOW, WINDOW), np.uint8)
     for i, (cx, cy) in enumerate(zip(x, y)):
@@ -110,6 +145,7 @@ def measure(pair: Added, ok: np.ndarray, plane: np.ndarray, name: str) -> Table:
     keep = ok[y, x] & np.isfinite(true).all(1)
     x, y, to = x[keep], y[keep], to[keep]
     size = round(BLOCK_M / PX)
+    wide = around_field(m.shift, m.ratio, rows, cols, np.flatnonzero(keep))
     return Table(
         x=x, y=y, area=np.full(len(x), name),
         block=np.array([f"{name}/{r}/{c}" for r, c in zip(y // size, x // size)], dtype=str),
@@ -118,11 +154,13 @@ def measure(pair: Added, ok: np.ndarray, plane: np.ndarray, name: str) -> Table:
         ratio=m.ratio[keep], back_px=back_px[keep], neighbor_px=gap[keep],
         patch_a=cut(pair.a, x, y), patch_b=cut(pair.b, x + to[:, 0], y + to[:, 1]),
         score_map=(m.score_map[keep] * 127).round().astype(np.int8),
+        wide=wide.astype(np.float16), wide_signs=wide_signs(wide),
     )
 
 
-def build(area: Area, years: tuple[int, int], versions: int, deform_share: float, seed: int) -> Table:
-    folder = TABLES / f"{slug(area)}_{years[0]}-{years[1]}_v{versions}_d{int(deform_share * 100)}_s{seed}"
+def build(area: Area, years: tuple[int, int], versions: int, deform_share: float, seed: int,
+          slide_share: float = 0.0) -> Table:
+    folder = TABLES / f"{slug(area)}_{years[0]}-{years[1]}_v{versions}_d{int(deform_share * 100)}_l{int(slide_share * 100)}_s{seed}"
     names = [f.name for f in fields(Table)]
     if (folder / "done.json").exists():
         return Table(**{n: np.load(folder / f"{n}.npy", mmap_mode="r" if n in BIG else None) for n in names})
@@ -131,10 +169,11 @@ def build(area: Area, years: tuple[int, int], versions: int, deform_share: float
     m = match(a, b, x, y)
     use = ok[y, x] & (m.ratio > 1.5)
     plane = fit_plane(x[use], y[use], m.shift[use])
-    parts = []
+    parts, deformed, sliding = [], round(versions * deform_share), round(versions * slide_share)
     for v in range(versions):
+        slides = versions // 4 <= v < versions // 4 + sliding  # overlaps half of the deformed versions
         key = np.random.SeedSequence([seed, AREAS.index(area), years[0], v]).generate_state(1)[0]
-        parts.append(measure(add_shift(a, b, int(key), v < round(versions * deform_share)), ok, plane, area.name))
+        parts.append(measure(add_shift(a, b, int(key), v < deformed, slides), ok, plane, area.name))
     folder.mkdir(parents=True, exist_ok=True)
     whole = {n: np.concatenate([getattr(t, n) for t in parts]) for n in names}
     for n, values in whole.items():

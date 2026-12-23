@@ -15,7 +15,8 @@ def made_up(n=4000, seed=0):
     zeros = np.zeros((n, 2))
     return Table(x=np.arange(n), y=np.arange(n), area=np.full(n, "a"), block=np.full(n, "a/0/0"), shift=zeros, true=zeros,
                  error_m=error, ratio=rng.uniform(1, 5, n), back_px=np.where(bad, rng.uniform(1, 9, n), rng.uniform(0, 0.5, n)),
-                 neighbor_px=rng.uniform(0, 5, n), patch_a=None, patch_b=None, score_map=None), bad
+                 neighbor_px=rng.uniform(0, 5, n), patch_a=None, patch_b=None, score_map=None, wide=None,
+                 wide_signs=np.zeros((n, 6))), bad
 
 
 def test_five_rivals():

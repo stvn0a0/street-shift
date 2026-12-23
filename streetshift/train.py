@@ -6,7 +6,7 @@ import numpy as np
 import torch
 
 from streetshift.dataset import Table
-from streetshift.net import TrustNet, flip, log_scales, t_loss, to_device
+from streetshift.net import TrustNet, flip, flip_wide, log_scales, t_loss, to_device
 from streetshift.rivals import signals
 
 
@@ -37,9 +37,9 @@ def train(tables: list[Table], tune: Table, seed: int, out: Path, epochs: int = 
             for i in np.unique(owner[pick]):
                 idx = np.sort(row[pick[owner[pick] == i]])
                 parts.append((*to_device(tables[i], idx, sigs[i], dev), errors[i][torch.as_tensor(idx, device=dev)]))
-            a, b, m, sig, error = (torch.cat(p) for p in zip(*parts))
+            a, b, m, w, sig, error = (torch.cat(p) for p in zip(*parts))
             coin = torch.rand(2, len(a), device=dev) < 0.5
-            loss = t_loss(net(*flip(a, b, m, *coin), sig), error)
+            loss = t_loss(net(*flip(a, b, m, *coin), flip_wide(w, *coin), sig), error)
             opt.zero_grad()
             loss.backward()
             torch.nn.utils.clip_grad_norm_(net.parameters(), 1.0)
