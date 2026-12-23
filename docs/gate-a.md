@@ -62,3 +62,10 @@ I chose on 2026-12-22 to retry with the network.
 - **Which run is judged:** the one with the lowest loss on Laguna Beach. The other two are reported without a vote. Trees and all five simple rules are refitted on the same ten areas.
 - **Pass:** the same as before. At least 20% better than the best simple rule on both spare areas together (Thousand Oaks hills and Santa Cruz foothills), with the 95% interval above zero.
 - **Scored once.** The spare areas are downloaded only after the trained networks are frozen. If this misses, the best simple rule becomes the product, as the plan says.
+
+Frozen before the spare areas were downloaded. Judged: network 2 (loss on Laguna Beach -1.0221, -1.0254, -1.0270 for runs 0, 1, 2). SHA-256 of the weights:
+- *seed0.pt: fe3f18742bad0791192bacdde57163c0f5cb2594d8157b7063ff29cee19e90e3
+- *seed1.pt: 89b04ba834c297367ae8c756ebb8225193b7a07cb6eec8e88f6def8969edc7de
+- *seed2.pt: e44cf1ccf71e621d50ddaaba2849fc890e9e3f031a3257e7619bed05b3e74083
+
+Run 1 was trained twice: the first attempt was cut off by a time limit in its last pass and thrown away.
