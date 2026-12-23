@@ -73,3 +73,19 @@ def totals(text: str) -> dict:
     first = re.search(r"^(\d+) markers", text, re.M)
     r = re.search(r"^  north-south +moved over 1 m +(\d+) \| answered +(\d+) \| right (\d+) of \d+, .*middle error ([\d.]+) m", text, re.M)
     return dict(markers=int(first[1]), moving=int(r[1]), answered=int(r[2]), right=int(r[3]), middle_error=float(r[4]))
+
+
+def pick(kinds: list[str], wrong: list[bool], dropped: set[int] = frozenset()) -> list[int]:
+    """22 of the candidates, in the order they are shown: 8 survey points, 8 refused, 6 with a known shift of which 3 are wrong.
+
+    A survey point the tool got wrong is always kept, unless it was dropped by hand.
+    """
+    of = lambda kind, bad=None: [i for i in range(len(kinds)) if i not in dropped and kinds[i] == kind and bad in (None, wrong[i])]
+    missed = of("survey", True)
+    survey = of("survey", False)[: 8 - len(missed)]
+    survey[3:3] = missed  # not first, not last
+    shifts = [i for two in zip(of("known shift", False)[:3], of("known shift", True)[:3]) for i in two]
+    refused, out = of("refused")[:8], []
+    for k in range(8):
+        out += survey[k : k + 1] + refused[k : k + 1] + shifts[k : k + 1]
+    return out

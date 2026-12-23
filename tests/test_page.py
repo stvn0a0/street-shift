@@ -3,7 +3,7 @@ import pytest
 
 from streetshift import survey
 from streetshift.nearby import rows
-from streetshift.page import map_cells, patch_entry, totals
+from streetshift.page import map_cells, patch_entry, pick, totals
 from streetshift.slide import answer_each, measure_at, measure_grid
 from tests.test_slide import A, Flat, moved, split
 
@@ -80,3 +80,25 @@ def test_the_page_never_asks_for_sealed_markers():
     for file in ("streetshift/page.py", "eval/make_page.py"):
         source = open(file, encoding="utf8").read()
         assert "sealed\")" not in source and survey.RESULT not in source and "allow_sealed" not in source
+
+
+def made_up_candidates():
+    kinds = ["survey"] * 15 + ["refused"] * 16 + ["known shift"] * 14
+    wrong = [i == 7 for i in range(15)] + [False] * 16 + [i % 2 == 0 for i in range(14)]
+    return kinds, wrong
+
+
+def test_choice_is_mixed():
+    kinds, wrong = made_up_candidates()
+    got = pick(kinds, wrong)
+    assert got == pick(kinds, wrong) and len(set(got)) == 22
+    assert [sum(kinds[i] == k for i in got) for k in ("survey", "refused", "known shift")] == [8, 8, 6]
+    assert 7 in got and sum(wrong[i] for i in got if kinds[i] == "known shift") == 3
+    assert kinds[got[0]] == "survey" and not wrong[got[0]]
+
+
+def test_dropped_patches_are_replaced():
+    kinds, wrong = made_up_candidates()
+    first = pick(kinds, wrong)
+    again = pick(kinds, wrong, dropped={first[0], 7})
+    assert len(again) == 22 and not {first[0], 7} & set(again)
