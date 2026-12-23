@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from streetshift.bars import Answers, inside
-from streetshift.dataset import Table
+from streetshift.dataset import Table, versions
 
 LOW, HIGH, AREA_LOW = 0.85, 0.95, 0.80
 
@@ -36,11 +36,6 @@ def interval(tables, answers, n_boot: int = 2000, seed: int = 20261222) -> tuple
     draw = np.random.default_rng(seed).integers(0, len(sizes), (n_boot, len(sizes)))
     low, high = np.quantile(hits[draw].sum(1) / sizes[draw].sum(1), [0.025, 0.975])
     return float(low), float(high)
-
-
-def versions(t: Table) -> np.ndarray:
-    """Which made-up version each row belongs to: rows start again at the top of the photo each time."""
-    return np.concatenate([[0], np.cumsum(np.diff(t.y.astype(int)) < 0)])
 
 
 def report(names: list[str], tables: list[Table], rules: dict, train: Table, choice: dict) -> ResultB:
