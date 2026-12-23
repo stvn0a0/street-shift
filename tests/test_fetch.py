@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from affine import Affine
 
-from streetshift.fetch import mosaic
+from streetshift.fetch import flight_map, mosaic
 
 PX = 0.6
 X0, Y1 = 366654.0, 3742494.0
@@ -44,3 +44,10 @@ def test_uncovered_ground_is_zero_and_first_source_wins():
 def test_source_reaching_past_the_box_is_cropped():
     whole = texture(60, 60)
     np.testing.assert_array_equal(mosaic([source(whole, -10, -5)], (X0, Y1), (40, 40)), whole[5:45, 10:50])
+
+
+def test_flight_map_matches_the_mosaic():
+    whole = texture(60, 100)
+    first, second = source(whole[:, :60], 0, 0), source(whole[:, 40:], 40, 0)
+    got = flight_map([first, second], [1, 2], (X0, Y1), (60, 110))
+    assert (got[:, :60] == 1).all() and (got[:, 60:100] == 2).all() and (got[:, 100:] == 0).all()
