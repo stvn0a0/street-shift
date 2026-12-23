@@ -67,3 +67,12 @@ Gain over the best rule on still hills: runs 15.0%, 14.0%, 13.3%; trees 15.4%.
 - **Boosted trees do as well as the network** with nine numbers and no photos. So far, looking at the photos adds nothing measurable.
 - **The network overfits.** Its best checkpoint comes after 3 or 4 of 8 passes, while the training loss keeps falling. More kinds of hills may help it; the other three training areas weren't used yet.
 - **The 20% line is close to the ceiling here.** A perfect method would be about 25% better than the best rule.
+
+## Third early look: the plan, written before running it
+
+I chose to train on all six training areas and compare again on Laguna Beach. The settings, the 60% kept and the 20% test line stay the same.
+
+- **Which model leads:** the boosted trees, unless the network's middle run (by gain) has smaller large errors than the trees on still hills and the 95% interval for that difference is entirely above zero. A tie goes to the trees, because they are simpler.
+- **Go on to the real test only if** the leading model is at least 15% better than the best simple rule on still hills, and no worse than it on made-up sliding ground.
+- The model that doesn't lead is still reported in the real test, but it doesn't decide the result.
+- Laguna Beach has now been looked at three times, so its numbers are for steering only. The four test areas stay undownloaded until the leading model is frozen.
