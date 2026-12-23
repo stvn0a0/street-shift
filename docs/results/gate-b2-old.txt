@@ -1,0 +1,26 @@
+right 89.86% (95% interval 83.6% to 94.7%), answers 41.1%, 13 of 15 hills at 80% or more (needed 13)
+VERDICT: PASS
+
+  Topanga                  right 97.5% | answers 31.6% | width 3.2 (usual 3.2) | middle bar 1.06 m east-west, 0.61 m north-south | answers over 3 m off 0.4%
+  Hollywood Hills          right 88.7% | answers 7.6% | width 3.9 (usual 3.2) | middle bar 1.28 m east-west, 0.70 m north-south | answers over 3 m off 0.0%
+  Whittier hills           right 92.8% | answers 5.1% | width 3.2 (usual 3.2) | middle bar 1.28 m east-west, 0.61 m north-south | answers over 3 m off 2.5%
+  La Jolla                 right 90.6% | answers 46.8% | width 3.5 (usual 3.2) | middle bar 1.11 m east-west, 0.60 m north-south | answers over 3 m off 0.0%
+  Ventura hills            right 85.9% | answers 23.0% | width 3.2 (usual 3.2) | middle bar 1.15 m east-west, 0.60 m north-south | answers over 3 m off 0.0%
+  Orinda hills             right 99.3% | answers 58.7% | width 3.2 (usual 3.2) | middle bar 1.08 m east-west, 0.61 m north-south | answers over 3 m off 0.0%
+  Laguna Beach hills       right 97.4% | answers 45.1% | width 3.3 (usual 3.3) | middle bar 1.07 m east-west, 0.61 m north-south | answers over 3 m off 0.0%
+  Santa Barbara foothills  right 99.1% | answers 39.3% | width 3.2 (usual 3.2) | middle bar 1.10 m east-west, 0.59 m north-south | answers over 3 m off 0.0%
+  San Luis Obispo          right 100.0% | answers 86.5% | width 3.2 (usual 3.2) | middle bar 0.87 m east-west, 0.71 m north-south | answers over 3 m off 0.0%
+  Malibu hills             right 73.2% | answers 22.6% | width 4.4 (usual 3.2) | middle bar 1.23 m east-west, 0.79 m north-south | answers over 3 m off 0.0%
+  La Canada foothills      right 58.1% | answers 50.8% | width 3.3 (usual 3.2) | middle bar 1.06 m east-west, 0.62 m north-south | answers over 3 m off 0.0%
+  San Clemente             right 98.3% | answers 51.9% | width 3.2 (usual 3.2) | middle bar 1.06 m east-west, 0.59 m north-south | answers over 3 m off 0.0%
+  Pacifica                 right 87.4% | answers 49.0% | width 3.2 (usual 3.2) | middle bar 0.99 m east-west, 0.63 m north-south | answers over 3 m off 0.0%
+  Thousand Oaks hills      right 86.6% | answers 41.0% | width 3.4 (usual 3.2) | middle bar 1.08 m east-west, 0.63 m north-south | answers over 3 m off 0.0%
+  Santa Cruz foothills     right 92.9% | answers 57.8% | width 4.9 (usual 3.2) | middle bar 1.11 m east-west, 0.88 m north-south | answers over 3 m off 2.1%
+
+No vote, same squares
+  usual bars alone                   right 86.2% | answers 45.1% | hills at 80% or more 11 of 15 | worst 53.4%
+  version 1, repaired                right 83.4% | answers 45.9% | hills at 80% or more 10 of 15 | worst 48.5%
+  only stretched ground              right 90.9% | answers 29.2% | hills at 80% or more 13 of 15 | worst 73.9%
+  only stretched and sliding ground  right 91.7% | answers 28.6% | hills at 80% or more 13 of 15 | worst 73.9%
+  only sliding ground                right 88.9% | answers 53.5% | hills at 80% or more 13 of 15 | worst 50.3%
+  only plain ground                  right 89.5% | answers 51.5% | hills at 80% or more 13 of 15 | worst 50.2%
