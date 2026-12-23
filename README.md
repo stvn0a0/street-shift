@@ -8,4 +8,4 @@ Work in progress. This is not a safety or engineering tool. For official informa
 
 ## The page
 
-`python -m eval.make_page` builds it into `site/`, plus `build/preview.html`, one file that opens without a server. `node eval/page_check.mjs` uses the built page in Edge like a visitor would. It isn't online.
+`python -m eval.make_page` builds it into `site/`, plus `build/preview.html`, one file that opens without a server. `node eval/page_check.mjs` uses the built page in Edge like a visitor would. It is online at https://shift.stvn0a0.dev, and `npx wrangler deploy` publishes `site/`.

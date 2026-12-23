@@ -121,6 +121,7 @@ def dress() -> None:
     words = (WEB / "index.html").read_text(encoding="utf8")
     (SITE / "index.html").write_text(re.sub(r' data-from="[^"]+"', "", words), encoding="utf8", newline="\n")
     shutil.copy(WEB / "style.css", SITE)
+    shutil.copy(WEB / "_headers", SITE)
     subprocess.run(["node", "--disable-warning=ExperimentalWarning", str(WEB / "build.mjs"), str(SITE / "page.js")], check=True)
     read = lambda name: (SITE / name).read_text(encoding="utf8")
     packed = {p.name: base64.b64encode(p.read_bytes()).decode() for p in sorted(SITE.iterdir()) if p.suffix in (".json", ".bin", ".webp", ".wasm")}
