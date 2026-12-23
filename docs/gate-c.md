@@ -58,3 +58,35 @@ The photos, outlines and survey aren't in the repo. First 16 digits of their SHA
 | `docs/results/bars-v2.json` | `7724bde3f9dd3243` |
 
 The slide photos are the four NAIP tiles 3311813_se, 3311814_sw, 3311821_ne and 3311822_nw of each date, in gray, resampled by a third of a pixel onto one 0.6 m grid with its corner at 371000 E, 3738200 N (UTM 11 north).
+
+## Result: PASS, in a small test
+
+Opened once, on 2026-12-23, from the commit tagged `gate-c-frozen`. Of the 18 sealed markers, 15 had moved over 1 m.
+
+| Line | Needed | Got |
+|---|---|---|
+| Moving markers with a north-south answer | at least half, and 10 or more | 13 of 15 |
+| Answers that are right | at least 80% | 13 of 13 |
+| Middle north-south error | 1.0 m or less | 0.31 m |
+
+The middle bar was 0.76 m each way, and there was no steady error (0.00 m). The 3 markers that moved under 1 m were answered and right too. (`results/gate-c-sealed.txt`)
+
+| No vote, same 15 markers | Answered | Right | Middle error |
+|---|---|---|---|
+| Both directions, the first plan | 3 | 3 of 3 | 0.11 m |
+| East-west, bars up to 3 m, rough | 11 | 11 of 11 | 0.53 m |
+| Guess: 4.1 m south, the middle where photos see movement | 13 | 8 of 13 | 0.59 m |
+| Guess: 1.7 m south, the middle of the whole outline | 13 | 1 of 13 | 2.73 m |
+| Guess: nothing moved | 13 | 0 of 13 | 4.47 m |
+
+**The first plan would have ended as "too few to judge".** Only 3 markers got an answer in both directions.
+
+**East-west really is the harder direction.** That was first noticed on the opened markers, so the design said to count it only if the sealed ones agreed. They do: over all 15, answered or not, the middle miss is 0.76 m east-west and 0.42 m north-south, and 7 misses are over 1 m east-west against 2 north-south.
+
+## What can be said
+
+- On this slide, between May 2022 and May 2024, the tool's north-south answers held up in a small test against ground surveyors.
+- **It isn't proof.** A tool that is right only 80% of the time would get 13 of 13 about once in 18 tries. The 13 markers sit in 7 areas of 400 m, and neighbors move together, so the real evidence is weaker still.
+- It doesn't cover east-west movement, places where the tool says "cannot tell" (a quarter of the slide), movement over 9.6 m, or any other slide.
+- The claim was narrowed to north-south before the sealed markers were opened, partly because the opened ones had shown that it was the better direction.
+- Nothing gets tuned after this. The sealed markers are used up.
