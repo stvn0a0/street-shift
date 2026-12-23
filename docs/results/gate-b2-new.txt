@@ -1,0 +1,23 @@
+right 96.37% (95% interval 95.0% to 97.7%), answers 53.7%, 12 of 12 hills at 80% or more (needed 10)
+VERDICT: MISS
+
+  Glendora foothills       right 95.5% | answers 38.0% | width 3.2 (usual 3.2) | middle bar 1.10 m east-west, 0.59 m north-south | answers over 3 m off 0.0%
+  Chino Hills              right 92.8% | answers 29.8% | width 3.2 (usual 3.2) | middle bar 1.10 m east-west, 0.59 m north-south | answers over 3 m off 0.2%
+  Ojai hills               right 96.4% | answers 82.5% | width 3.2 (usual 3.2) | middle bar 0.89 m east-west, 0.61 m north-south | answers over 3 m off 0.0%
+  Carpinteria foothills    right 91.5% | answers 25.2% | width 4.0 (usual 3.2) | middle bar 1.19 m east-west, 0.71 m north-south | answers over 3 m off 0.0%
+  Poway hills              right 99.1% | answers 83.0% | width 3.2 (usual 3.2) | middle bar 0.90 m east-west, 0.62 m north-south | answers over 3 m off 0.0%
+  Simi Valley hills        right 99.5% | answers 63.7% | width 3.2 (usual 3.2) | middle bar 1.04 m east-west, 0.61 m north-south | answers over 3 m off 0.0%
+  Morro Bay hills          right 99.6% | answers 41.8% | width 3.2 (usual 3.2) | middle bar 0.95 m east-west, 0.63 m north-south | answers over 3 m off 0.0%
+  Los Gatos foothills      right 95.3% | answers 74.8% | width 3.2 (usual 3.2) | middle bar 0.98 m east-west, 0.60 m north-south | answers over 3 m off 0.0%
+  Oakland hills            right 96.9% | answers 63.4% | width 3.2 (usual 3.2) | middle bar 0.98 m east-west, 0.60 m north-south | answers over 3 m off 0.0%
+  Mill Valley hills        right 98.9% | answers 89.8% | width 3.2 (usual 3.2) | middle bar 0.86 m east-west, 0.61 m north-south | answers over 3 m off 0.0%
+  Fremont hills            right 95.8% | answers 26.4% | width 3.2 (usual 3.2) | middle bar 1.04 m east-west, 0.59 m north-south | answers over 3 m off 0.1%
+  Monterey hills           right 95.1% | answers 25.5% | width 3.2 (usual 3.2) | middle bar 1.19 m east-west, 0.61 m north-south | answers over 3 m off 0.0%
+
+No vote, same squares
+  usual bars alone                   right 95.7% | answers 54.7% | hills at 80% or more 12 of 12 | worst 83.4%
+  version 1, repaired                right 92.6% | answers 55.6% | hills at 80% or more 11 of 12 | worst 75.7%
+  only stretched ground              right 97.1% | answers 41.6% | hills at 80% or more 12 of 12 | worst 94.1%
+  only stretched and sliding ground  right 96.4% | answers 40.2% | hills at 80% or more 12 of 12 | worst 92.6%
+  only sliding ground                right 96.0% | answers 65.9% | hills at 80% or more 12 of 12 | worst 90.7%
+  only plain ground                  right 96.4% | answers 65.6% | hills at 80% or more 12 of 12 | worst 90.0%

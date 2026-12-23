@@ -1,0 +1,16 @@
+Topanga                  clear patches  3175 | of  463 errors of 1 to 5 m, the other matcher makes the same one  26% (by chance   9%) | errors go together 0.55 east-west, 0.34 north-south
+Hollywood Hills          clear patches  2497 | of  941 errors of 1 to 5 m, the other matcher makes the same one  33% (by chance   9%) | errors go together 0.65 east-west, 0.32 north-south
+Whittier hills           clear patches  1207 | of  398 errors of 1 to 5 m, the other matcher makes the same one  21% (by chance   5%) | errors go together 0.55 east-west, 0.30 north-south
+La Jolla                 clear patches  4869 | of  630 errors of 1 to 5 m, the other matcher makes the same one  43% (by chance   3%) | errors go together 0.50 east-west, 0.76 north-south
+Ventura hills            clear patches  2586 | of  775 errors of 1 to 5 m, the other matcher makes the same one   9% (by chance   3%) | errors go together 0.60 east-west, 0.37 north-south
+Orinda hills             clear patches  4809 | of  271 errors of 1 to 5 m, the other matcher makes the same one  17% (by chance  12%) | errors go together 0.14 east-west, 0.28 north-south
+Laguna Beach hills       clear patches  4490 | of  744 errors of 1 to 5 m, the other matcher makes the same one  50% (by chance  12%) | errors go together 0.66 east-west, 0.62 north-south
+Santa Barbara foothills  clear patches  4561 | of  491 errors of 1 to 5 m, the other matcher makes the same one  29% (by chance  11%) | errors go together 0.49 east-west, 0.45 north-south
+San Luis Obispo          clear patches  5615 | of   21 errors of 1 to 5 m, the other matcher makes the same one  81% (by chance  24%) | errors go together 0.83 east-west, 0.82 north-south
+Malibu hills             clear patches  3581 | of 1337 errors of 1 to 5 m, the other matcher makes the same one  12% (by chance   5%) | errors go together 0.64 east-west, 0.46 north-south
+La Canada foothills      clear patches  4354 | of 1092 errors of 1 to 5 m, the other matcher makes the same one  48% (by chance  10%) | errors go together 0.73 east-west, 0.52 north-south
+San Clemente             clear patches  4438 | of  582 errors of 1 to 5 m, the other matcher makes the same one  50% (by chance  10%) | errors go together 0.70 east-west, 0.59 north-south
+Pacifica                 clear patches  4512 | of  525 errors of 1 to 5 m, the other matcher makes the same one  29% (by chance  18%) | errors go together 0.49 east-west, 0.48 north-south
+Thousand Oaks hills      clear patches  3547 | of 1136 errors of 1 to 5 m, the other matcher makes the same one  23% (by chance   7%) | errors go together 0.50 east-west, 0.57 north-south
+Santa Cruz foothills     clear patches  5280 | of 1089 errors of 1 to 5 m, the other matcher makes the same one  91% (by chance  13%) | errors go together 0.97 east-west, 0.79 north-south
+All: 3804 of 10495 large errors (36%) are the same in both. Average over hills 37%

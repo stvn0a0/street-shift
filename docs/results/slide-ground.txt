@@ -1,0 +1,36 @@
+outlines, acres: 1056, 685, 72
+together 1142 acres, 2878 m east-west by 2619 m north-south
+
+Every 1.5 km square whose middle is inside the outlines, one each 400 m
+  33.7382 -118.3746 | still by the state map 1315 | by both  464  TOO FEW | 38% of the square is moving ground
+  33.7382 -118.3703 | still by the state map 1297 | by both  180  TOO FEW | 49% of the square is moving ground
+  33.7383 -118.3660 | still by the state map 1428 | by both  282  TOO FEW | 56% of the square is moving ground
+  33.7383 -118.3617 | still by the state map 1558 | by both  756 | 50% of the square is moving ground
+  33.7384 -118.3574 | still by the state map 1602 | by both  987 | 37% of the square is moving ground
+  33.7417 -118.3790 | still by the state map 1827 | by both  920 | 43% of the square is moving ground
+  33.7418 -118.3747 | still by the state map 1656 | by both  677 | 64% of the square is moving ground
+  33.7418 -118.3704 | still by the state map 1713 | by both  281  TOO FEW | 76% of the square is moving ground
+  33.7419 -118.3661 | still by the state map 1855 | by both  291  TOO FEW | 83% of the square is moving ground
+  33.7419 -118.3618 | still by the state map 1995 | by both  780 | 71% of the square is moving ground
+  33.7453 -118.3791 | still by the state map 2153 | by both 1262 | 60% of the square is moving ground
+  33.7454 -118.3748 | still by the state map 1984 | by both 1081 | 86% of the square is moving ground
+  33.7454 -118.3704 | still by the state map 2010 | by both  636 | 97% of the square is moving ground
+  33.7455 -118.3661 | still by the state map 2042 | by both  535 | 100% of the square is moving ground
+  33.7455 -118.3618 | still by the state map 2157 | by both 1014 | 82% of the square is moving ground
+  33.7456 -118.3532 | still by the state map 2167 | by both 1512 | 30% of the square is moving ground
+  33.7490 -118.3791 | still by the state map 2381 | by both 1765 | 64% of the square is moving ground
+  33.7490 -118.3748 | still by the state map 2257 | by both 1724 | 89% of the square is moving ground
+  33.7491 -118.3705 | still by the state map 2280 | by both 1335 | 97% of the square is moving ground
+  33.7491 -118.3662 | still by the state map 2197 | by both 1155 | 96% of the square is moving ground
+  33.7491 -118.3619 | still by the state map 2252 | by both 1504 | 79% of the square is moving ground
+  33.7492 -118.3575 | still by the state map 2396 | by both 1733 | 55% of the square is moving ground
+  33.7526 -118.3792 | still by the state map 2533 | by both 2062 | 54% of the square is moving ground
+  33.7526 -118.3749 | still by the state map 2442 | by both 2057 | 72% of the square is moving ground
+  33.7527 -118.3706 | still by the state map 2420 | by both 1751 | 77% of the square is moving ground
+  33.7527 -118.3662 | still by the state map 2353 | by both 1583 | 72% of the square is moving ground
+  33.7528 -118.3619 | still by the state map 2416 | by both 1768 | 57% of the square is moving ground
+  33.7528 -118.3576 | still by the state map 2530 | by both 1931 | 40% of the square is moving ground
+  33.7562 -118.3749 | still by the state map 2596 | by both 2240 | 46% of the square is moving ground
+  33.7563 -118.3706 | still by the state map 2572 | by both 2037 | 50% of the square is moving ground
+
+25 of 30 squares have at least 500 still patches around them
