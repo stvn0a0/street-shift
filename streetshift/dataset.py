@@ -58,6 +58,11 @@ def join(tables: list[Table]) -> Table:
     return Table(**small, patch_a=None, patch_b=None, score_map=None, wide=None)
 
 
+def versions(t: Table) -> np.ndarray:
+    """Which made-up version each row belongs to: rows start again at the top of the photo each time."""
+    return np.concatenate([[0], np.cumsum(np.diff(t.y.astype(int)) < 0)])
+
+
 def grid_axis(length: int) -> np.ndarray:
     return np.arange(MARGIN, length - MARGIN + 1, STEP)
 

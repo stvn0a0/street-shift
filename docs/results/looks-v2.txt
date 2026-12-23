@@ -1,0 +1,62 @@
+Quick tries on the 15 used hills, before version 2 was planned. They steer the idea and prove nothing.
+
+== python -m eval.looks.bars_look_1
+Topanga                  clear in all 3 pairs 26% | E err sd 0.86 closure sd 0.81 | big errors 224, of them closing within .3 m 2% | corr E err 22-24 with 20-22 -0.04 | with slope E -0.18 | |err| vs |old| 0.20, vs steepness 0.15
+Hollywood Hills          clear in all 3 pairs 25% | E err sd 1.53 closure sd 0.85 | big errors 521, of them closing within .3 m 25% | corr E err 22-24 with 20-22 -0.43 | with slope E -0.09 | |err| vs |old| 0.44, vs steepness -0.06
+Whittier hills           clear in all 3 pairs 11% | E err sd 1.34 closure sd 1.07 | big errors 187, of them closing within .3 m 12% | corr E err 22-24 with 20-22 -0.16 | with slope E 0.02 | |err| vs |old| 0.22, vs steepness 0.30
+La Jolla                 clear in all 3 pairs 67% | E err sd 0.51 closure sd 0.53 | big errors 420, of them closing within .3 m 30% | corr E err 22-24 with 20-22 -0.38 | with slope E 0.10 | |err| vs |old| 0.21, vs steepness 0.10
+Ventura hills            clear in all 3 pairs 33% | E err sd 0.95 closure sd 0.72 | big errors 544, of them closing within .3 m 17% | corr E err 22-24 with 20-22 -0.39 | with slope E -0.23 | |err| vs |old| 0.24, vs steepness 0.21
+Orinda hills             clear in all 3 pairs 48% | E err sd 0.44 closure sd 0.58 | big errors 172, of them closing within .3 m 12% | corr E err 22-24 with 20-22 -0.34 | with slope E 0.09 | |err| vs |old| 0.13, vs steepness 0.29
+Laguna Beach hills       clear in all 3 pairs 71% | E err sd 0.77 closure sd 0.50 | big errors 628, of them closing within .3 m 36% | corr E err 22-24 with 20-22 -0.64 | with slope E -0.25 | |err| vs |old| 0.63, vs steepness 0.12
+Santa Barbara foothills  clear in all 3 pairs 22% | E err sd 0.58 closure sd 1.35 | big errors 129, of them closing within .3 m 5% | corr E err 22-24 with 20-22 0.04 | with slope E -0.24 | |err| vs |old| 0.12, vs steepness 0.22
+San Luis Obispo          clear in all 3 pairs 78% | E err sd 0.26 closure sd 0.26 | big errors 5, of them closing within .3 m 40% | corr E err 22-24 with 20-22 -0.10 | with slope E -0.08 | |err| vs |old| 0.09, vs steepness 0.17
+Malibu hills             clear in all 3 pairs 39% | E err sd 1.16 closure sd 0.75 | big errors 914, of them closing within .3 m 9% | corr E err 22-24 with 20-22 -0.15 | with slope E 0.03 | |err| vs |old| -0.04, vs steepness -0.04
+La Canada foothills      clear in all 3 pairs 59% | E err sd 1.06 closure sd 0.58 | big errors 733, of them closing within .3 m 34% | corr E err 22-24 with 20-22 -0.77 | with slope E -0.03 | |err| vs |old| 0.72, vs steepness 0.06
+San Clemente             clear in all 3 pairs 66% | E err sd 0.77 closure sd 0.42 | big errors 466, of them closing within .3 m 42% | corr E err 22-24 with 20-22 -0.38 | with slope E -0.04 | |err| vs |old| 0.52, vs steepness -0.10
+Pacifica                 clear in all 3 pairs 45% | E err sd 0.68 closure sd 0.61 | big errors 465, of them closing within .3 m 5% | corr E err 22-24 with 20-22 -0.07 | with slope E -0.19 | |err| vs |old| -0.09, vs steepness 0.21
+Thousand Oaks hills      clear in all 3 pairs 50% | E err sd 0.87 closure sd 0.46 | big errors 758, of them closing within .3 m 38% | corr E err 22-24 with 20-22 -0.22 | with slope E 0.01 | |err| vs |old| 0.16, vs steepness 0.09
+Santa Cruz foothills     clear in all 3 pairs 30% | E err sd 1.19 closure sd 0.54 | big errors 216, of them closing within .3 m 10% | corr E err 22-24 with 20-22 0.20 | with slope E -0.20 | |err| vs |old| 0.16, vs steepness 0.24
+base                 left-out inside 89.6% worst 66% under 80%: 2/15 | answers 63% | Topan91%/60% Holly92%/29% Whitt96%/18% La84%/76% Ventu85%/42% Orind96%/86% Lagun97%/70% Santa95%/76% San97%/98% Malib66%/54% La79%/68% San97%/74% Pacif96%/80% Thous83%/47% Santa90%/70%
+base+old             left-out inside 89.5% worst 66% under 80%: 2/15 | answers 63% | Topan91%/60% Holly92%/29% Whitt96%/18% La84%/76% Ventu85%/42% Orind96%/86% Lagun97%/70% Santa95%/76% San97%/98% Malib66%/54% La79%/68% San97%/74% Pacif96%/80% Thous82%/47% Santa89%/71%
+base+clo             left-out inside 89.6% worst 67% under 80%: 2/15 | answers 63% | Topan92%/60% Holly91%/29% Whitt96%/18% La84%/75% Ventu85%/42% Orind96%/86% Lagun97%/70% Santa96%/76% San97%/98% Malib67%/54% La78%/68% San97%/74% Pacif97%/79% Thous82%/47% Santa90%/70%
+base+slope           left-out inside 89.2% worst 60% under 80%: 2/15 | answers 62% | Topan91%/59% Holly91%/28% Whitt96%/18% La84%/76% Ventu84%/39% Orind97%/85% Lagun98%/67% Santa95%/75% San97%/97% Malib60%/40% La79%/69% San98%/73% Pacif97%/78% Thous82%/47% Santa90%/70%
+base+old+clo+slope   left-out inside 89.2% worst 59% under 80%: 2/15 | answers 62% | Topan92%/59% Holly91%/28% Whitt96%/18% La84%/76% Ventu85%/40% Orind96%/85% Lagun98%/67% Santa96%/75% San96%/97% Malib59%/40% La78%/69% San97%/74% Pacif97%/78% Thous82%/48% Santa90%/70%
+
+== python -m eval.looks.bars_look_2
+direct median, 90% miss over all: [0.58 4.12]
+mean of both ways median, 90% miss over all: [0.72 4.23]
+around 2020 only median, 90% miss over all: [0.81 6.07]
+direct, simple scaling       mean90                 inside 89.8% worst 68% under80 1/15 answers 63%
+direct, simple scaling       9 of 10 areas over 80  inside 89.4% worst 65% under80 2/15 answers 63%
+direct, simple scaling       every area over 80     inside 95.0% worst 68% under80 1/15 answers 56%
+direct                       mean90                 inside 90.8% worst 68% under80 1/15 answers 62%
+direct                       9 of 10 areas over 80  inside 90.1% worst 68% under80 1/15 answers 63%
+direct                       every area over 80     inside 95.5% worst 70% under80 1/15 answers 55%
+direct, signs of 3 pairs     mean90                 inside 90.7% worst 68% under80 2/15 answers 62%
+direct, signs of 3 pairs     9 of 10 areas over 80  inside 90.4% worst 71% under80 2/15 answers 62%
+direct, signs of 3 pairs     every area over 80     inside 95.2% worst 71% under80 1/15 answers 55%
+mean of both, 3 pairs        mean90                 inside 90.8% worst 73% under80 1/15 answers 53%
+mean of both, 3 pairs        9 of 10 areas over 80  inside 88.9% worst 71% under80 2/15 answers 55%
+mean of both, 3 pairs        every area over 80     inside 93.8% worst 73% under80 1/15 answers 49%
+How the number of areas matters (mean90, 60 draws)
+   2 areas: inside 86.9%, spread 10.1%, under 80% 20%, answers 69%
+   4 areas: inside 85.4%, spread 10.9%, under 80% 32%, answers 62%
+   8 areas: inside 90.9%, spread 7.6%, under 80% 12%, answers 63%
+  14 areas: inside 87.4%, spread 8.5%, under 80% 10%, answers 58%
+
+== python -m eval.looks.bars_look_3
+middle 1.0 km square
+  usual          inside 89.4% spread 15.6% worst 40% under80 3/15 answers 62% | Topan98% Holly97% Whitt95% La78% Ventu94% Orind99% Lagun99% Santa95% San94% Malib40% La87% San99% Pacif98% Thous69% Santa98%
+  ring           inside 92.2% spread 7.2% worst 77% under80 2/15 answers 60% | Topan99% Holly97% Whitt92% La88% Ventu98% Orind97% Lagun98% Santa86% San84% Malib77% La99% San97% Pacif94% Thous79% Santa99%
+  wider of both  inside 94.3% spread 7.0% worst 77% under80 2/15 answers 59% | Topan99% Holly97% Whitt95% La88% Ventu98% Orind99% Lagun99% Santa95% San94% Malib77% La99% San99% Pacif98% Thous79% Santa99%
+  halfway        inside 91.4% spread 10.2% worst 64% under80 2/15 answers 62% | Topan98% Holly97% Whitt96% La83% Ventu97% Orind98% Lagun98% Santa91% San89% Malib64% La97% San98% Pacif96% Thous71% Santa98%
+middle 1.5 km square
+  usual          inside 89.1% spread 13.3% worst 46% under80 2/15 answers 62% | Topan97% Holly90% Whitt95% La83% Ventu83% Orind98% Lagun98% Santa96% San97% Malib46% La89% San98% Pacif96% Thous76% Santa96%
+  ring           inside 90.2% spread 7.5% worst 67% under80 1/15 answers 61% | Topan98% Holly86% Whitt92% La90% Ventu88% Orind94% Lagun94% Santa90% San89% Malib67% La99% San95% Pacif89% Thous86% Santa97%
+  wider of both  inside 92.8% spread 8.1% worst 67% under80 1/15 answers 59% | Topan98% Holly90% Whitt95% La90% Ventu88% Orind98% Lagun98% Santa96% San97% Malib67% La99% San98% Pacif96% Thous86% Santa97%
+  halfway        inside 90.2% spread 9.9% worst 58% under80 1/15 answers 62% | Topan97% Holly89% Whitt95% La86% Ventu86% Orind96% Lagun96% Santa93% San94% Malib58% La97% San97% Pacif94% Thous80% Santa96%
+middle 2.0 km square
+  usual          inside 89.2% spread 11.4% worst 53% under80 2/15 answers 63% | Topan95% Holly89% Whitt97% La83% Ventu79% Orind96% Lagun98% Santa94% San97% Malib53% La89% San98% Pacif95% Thous81% Santa94%
+  ring           inside 89.8% spread 8.0% worst 64% under80 1/15 answers 61% | Topan96% Holly85% Whitt93% La92% Ventu85% Orind90% Lagun92% Santa89% San91% Malib64% La100% San94% Pacif86% Thous90% Santa97%
+  wider of both  inside 92.6% spread 8.4% worst 64% under80 1/15 answers 59% | Topan96% Holly89% Whitt97% La92% Ventu85% Orind96% Lagun98% Santa94% San97% Malib64% La100% San98% Pacif95% Thous90% Santa97%
+  halfway        inside 90.1% spread 9.6% worst 58% under80 1/15 answers 62% | Topan96% Holly87% Whitt96% La91% Ventu83% Orind92% Lagun95% Santa92% San95% Malib58% La98% San96% Pacif93% Thous85% Santa96%

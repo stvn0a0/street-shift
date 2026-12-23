@@ -1,0 +1,7 @@
+checked on still ground            right 89.9% | answers 41.1% | hills at 80% or more 13 of 15 | worst 58.1%
+usual width, 0.0% wider            right 86.2% | answers 45.1% | hills at 80% or more 11 of 15 | worst 53.4%
+usual width, 2.5% wider            right 87.1% | answers 43.8% | hills at 80% or more 12 of 15 | worst 54.9%
+usual width, 5.0% wider            right 87.8% | answers 42.5% | hills at 80% or more 13 of 15 | worst 56.4%
+usual width, 7.5% wider            right 88.5% | answers 41.2% | hills at 80% or more 13 of 15 | worst 57.9%
+usual width, 10.0% wider           right 89.2% | answers 39.9% | hills at 80% or more 13 of 15 | worst 59.3%
+usual width, 12.5% wider           right 89.8% | answers 38.7% | hills at 80% or more 13 of 15 | worst 60.8%

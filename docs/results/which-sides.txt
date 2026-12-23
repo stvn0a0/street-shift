@@ -1,0 +1,30 @@
+three sides, as tested                       right 96.4% | answers 53.7% | hills at 80% or more 12 of 12 | middle pushed off by 0.00 m | stretch 2.2 to 2.3
+north only                                   right 33.6% | answers 54.6% | hills at 80% or more 0 of 12 | middle pushed off by 0.91 m | stretch 10.7 to 10.9
+west only                                    right 74.4% | answers 54.4% | hills at 80% or more 6 of 12 | middle pushed off by 0.36 m | stretch 10.9 to 11.0
+east only                                    right 75.2% | answers 52.1% | hills at 80% or more 7 of 12 | middle pushed off by 0.35 m | stretch 10.7 to 10.9
+north and west                               right 93.3% | answers 54.3% | hills at 80% or more 12 of 12 | middle pushed off by 0.11 m | stretch 3.9 to 4.1
+north and east                               right 91.0% | answers 53.4% | hills at 80% or more 10 of 12 | middle pushed off by 0.14 m | stretch 3.9 to 4.1
+west and east                                right 96.4% | answers 53.1% | hills at 80% or more 12 of 12 | middle pushed off by 0.02 m | stretch 2.0 to 2.1
+north, and 100 places bunched in the west    right 48.4% | answers 54.6% | hills at 80% or more 3 of 12 | middle pushed off by 0.65 m | stretch 9.5 to 9.6
+100 bunched in the west and 100 in the east  right 19.4% | answers 54.4% | hills at 80% or more 1 of 12 | middle pushed off by 1.69 m | stretch 26.2 to 30.1
+100 places spread over all three sides       right 98.0% | answers 43.3% | hills at 80% or more 8 of 12 | middle pushed off by 0.05 m | stretch 2.2 to 2.5
+north, and 150 places bunched in the west    right 56.4% | answers 54.7% | hills at 80% or more 3 of 12 | middle pushed off by 0.53 m | stretch 8.7 to 8.8
+150 bunched in the west and 150 in the east  right 18.1% | answers 54.7% | hills at 80% or more 1 of 12 | middle pushed off by 1.78 m | stretch 17.9 to 19.5
+150 places spread over all three sides       right 96.9% | answers 48.1% | hills at 80% or more 10 of 12 | middle pushed off by 0.05 m | stretch 2.2 to 2.4
+north, and 250 places bunched in the west    right 73.5% | answers 54.7% | hills at 80% or more 5 of 12 | middle pushed off by 0.47 m | stretch 7.3 to 7.4
+250 bunched in the west and 250 in the east  right 30.9% | answers 54.7% | hills at 80% or more 2 of 12 | middle pushed off by 1.00 m | stretch 10.4 to 11.1
+250 places spread over all three sides       right 97.0% | answers 51.6% | hills at 80% or more 11 of 12 | middle pushed off by 0.05 m | stretch 2.1 to 2.4
+north, and 400 places bunched in the west    right 84.8% | answers 54.6% | hills at 80% or more 9 of 12 | middle pushed off by 0.21 m | stretch 5.7 to 5.8
+400 bunched in the west and 400 in the east  right 72.8% | answers 54.4% | hills at 80% or more 6 of 12 | middle pushed off by 0.43 m | stretch 6.1 to 6.4
+400 places spread over all three sides       right 97.0% | answers 52.8% | hills at 80% or more 12 of 12 | middle pushed off by 0.02 m | stretch 2.1 to 2.4
+north, and 550 places bunched in the west    right 92.3% | answers 53.9% | hills at 80% or more 11 of 12 | middle pushed off by 0.15 m | stretch 4.6 to 4.7
+550 bunched in the west and 550 in the east  right 90.4% | answers 53.8% | hills at 80% or more 11 of 12 | middle pushed off by 0.16 m | stretch 4.1 to 4.2
+550 places spread over all three sides       right 95.9% | answers 53.5% | hills at 80% or more 12 of 12 | middle pushed off by 0.03 m | stretch 2.2 to 2.4
+three sides, only within 900 m of the middle right 96.6% | answers 53.9% | hills at 80% or more 12 of 12 | middle pushed off by 0.08 m | stretch 2.4 to 2.5
+north and the northern part of the west, to 50 m right 50.5% | answers 54.6% | hills at 80% or more 3 of 12 | middle pushed off by 0.64 m | stretch 9.3 to 9.4
+three sides, only within 1000 m of the middle right 96.4% | answers 53.9% | hills at 80% or more 12 of 12 | middle pushed off by 0.07 m | stretch 2.3 to 2.5
+north and the northern part of the west, to 150 m right 55.7% | answers 54.6% | hills at 80% or more 3 of 12 | middle pushed off by 0.56 m | stretch 8.8 to 8.9
+three sides, only within 1150 m of the middle right 96.6% | answers 53.9% | hills at 80% or more 12 of 12 | middle pushed off by 0.06 m | stretch 2.3 to 2.5
+north and the northern part of the west, to 300 m right 68.8% | answers 54.7% | hills at 80% or more 4 of 12 | middle pushed off by 0.35 m | stretch 7.9 to 8.0
+three sides, only within 1300 m of the middle right 96.8% | answers 53.7% | hills at 80% or more 12 of 12 | middle pushed off by 0.03 m | stretch 2.2 to 2.4
+north and the northern part of the west, to 450 m right 76.9% | answers 54.6% | hills at 80% or more 5 of 12 | middle pushed off by 0.36 m | stretch 7.0 to 7.1

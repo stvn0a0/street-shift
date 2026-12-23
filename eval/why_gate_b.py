@@ -5,7 +5,7 @@ import json
 import numpy as np
 
 from eval.set_bars import CHOICE, fitted_rules, mixed_table
-from streetshift.areas import AREAS
+from streetshift.areas import USED
 from streetshift.bars import MAX_BAR_M, answer, inside
 from streetshift.dataset import STEP
 from streetshift.fetch import PX
@@ -70,7 +70,7 @@ if __name__ == "__main__":
     choice = json.loads(CHOICE.read_text())
     rule, scale, bars, names = rules[choice["rule"]], choice["scales"][choice["rule"]], [], []
     print("Share of answers inside, as scored and after taking away the error shared with the places around")
-    for area in (a for a in AREAS if a.split != "spare"):
+    for area in (a for a in USED if a.split != "spare"):
         t = mixed_table(area.name)
         ok = (np.abs(t.shift) <= LIMIT).all(1) & ~t.blank
         bars.append((rules["logistic"].bars(t)[ok], np.abs(t.error_m[ok]), len(t)))
