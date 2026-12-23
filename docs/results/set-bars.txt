@@ -1,0 +1,7 @@
+Santa Barbara foothills and San Luis Obispo: 86137 matches
+  fixed      no scale up to 4.0 puts 90% of the answers inside
+  peak       scale 1.04 | answers 70.1% | inside 90.4% | middle bar 0.68 m east-west, 0.40 m north-south
+  backward   no scale up to 4.0 puts 90% of the answers inside
+  neighbors  scale 1.09 | answers 74.2% | inside 90.5% | middle bar 0.70 m east-west, 0.39 m north-south
+  logistic   scale 1.16 | answers 72.8% | inside 90.1% | middle bar 0.59 m east-west, 0.38 m north-south
+chosen: neighbors

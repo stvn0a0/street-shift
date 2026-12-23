@@ -1,0 +1,8 @@
+{
+ "rule": "neighbors",
+ "scales": {
+  "peak": 1.04,
+  "neighbors": 1.09,
+  "logistic": 1.16
+ }
+}
