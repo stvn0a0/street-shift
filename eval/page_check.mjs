@@ -1,4 +1,5 @@
 // Opens the built page in Edge and uses it like a visitor: node eval/page_check.mjs [folder for screenshots]
+// The page that is online, against the files in site/: PAGE=https://shift.stvn0a0.dev/ node eval/page_check.mjs
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { mkdtemp, readFile, rm, writeFile, mkdir } from "node:fs/promises";
@@ -10,6 +11,7 @@ const EDGE = "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm", ".webp": "image/webp", ".json": "application/json" };
 const shots = process.argv[2];
 const asked = [];
+const guard = Object.fromEntries((await readFile("site/_headers", "utf8")).split("\n").filter((l) => l.startsWith("  ")).map((l) => [l.slice(2, l.indexOf(": ")), l.slice(l.indexOf(": ") + 2)]));
 let slow = 0;
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const server = createServer(async (req, res) => {
@@ -18,11 +20,11 @@ const server = createServer(async (req, res) => {
   if (name === "patches.bin") await wait(slow);
   try {
     const body = await readFile(join("site", name));
-    res.writeHead(200, { "content-type": TYPES[extname(name)] ?? "application/octet-stream" }).end(body);
+    res.writeHead(200, { ...guard, "content-type": TYPES[extname(name)] ?? "application/octet-stream" }).end(body);
   } catch { res.writeHead(404).end(); }
 }).listen(0, "127.0.0.1");
 await new Promise((ok) => server.once("listening", ok));
-const home = `http://127.0.0.1:${server.address().port}/`;
+const home = process.env.PAGE ?? `http://127.0.0.1:${server.address().port}/`;
 
 let failed = 0;
 const check = (ok, what) => { if (!ok) failed++; console.log(`${ok ? "ok  " : "FAIL"} ${what}`); };
@@ -42,6 +44,7 @@ socket.onmessage = ({ data }) => {
   const m = JSON.parse(data);
   if (waiting.has(m.id)) { const { ok, no } = waiting.get(m.id); waiting.delete(m.id); m.error ? no(new Error(m.error.message)) : ok(m.result); }
   if (m.method === "Runtime.exceptionThrown") errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
+  if (m.method === "Log.entryAdded" && m.params.entry.level === "error") errors.push(m.params.entry.text);
   if (m.method === "Network.requestWillBeSent" && !/^(data|blob|about|file):/.test(m.params.request.url) && !m.params.request.url.startsWith(home)) outside.push(m.params.request.url);
 };
 
@@ -50,7 +53,7 @@ async function open(width, height, { url = home, before = "", phone = false, sca
   const { targetId } = await send()("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await send()("Target.attachToTarget", { targetId, flatten: true });
   const tell = send(sessionId);
-  await Promise.all(["Page.enable", "Runtime.enable", "Network.enable"].map((m) => tell(m)));
+  await Promise.all(["Page.enable", "Runtime.enable", "Network.enable", "Log.enable"].map((m) => tell(m)));
   await tell("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: scale, mobile: phone });
   if (before) await tell("Page.addScriptToEvaluateOnNewDocument", { source: before });
   await tell("Page.navigate", { url });
@@ -169,11 +172,11 @@ try {
     await page.shot(`whole-${width}`, true);
     await page.close();
   }
-  slow = 4000;
+  slow = process.env.PAGE ? 0 : 4000;
   const patient = await open(390, 844, { phone: true });
   if (await patient.until(`${TEXT("say")} !== ""`, "slow phone: an answer")) {
     const early = JSON.parse(await patient.run(`JSON.stringify({ live: document.getElementById("stage").dataset.live ?? "", say: ${TEXT("say")}, top: document.getElementById("say").getBoundingClientRect().top })`));
-    check(!early.live && early.say === wanted(patches[0]).say, "slow phone: the saved answer is there before the photos");
+    if (slow) check(!early.live && early.say === wanted(patches[0]).say, "slow phone: the saved answer is there before the photos");
     check(early.top < 844, `phone: the answer starts on the first screen, at ${Math.round(early.top)} of 844`);
   }
   slow = 0;

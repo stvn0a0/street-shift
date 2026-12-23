@@ -7,3 +7,10 @@
 **Shown:** 8 survey points (7 right and the one it got wrong), 8 refused places, and 6 test-hill places (3 right, 3 wrong on purpose). The mix is chosen to show every kind of result. It isn't the tool's success rate, and the page says so.
 
 The surveyor's number is shown for 6 of the 8 survey points, rounded to 0.1 m. No location is given for any of them.
+
+## Photo terms, checked 2026-12-23
+
+- USDA's own record on data.gov, updated July 2025 and describing the 2024 and 2025 flights, labels NAIP public domain.
+- NOAA's record of the California 2022 photos: no limits on access, use constraints "None", and a request for credit in derived products.
+- I found no record for California 2024 by name, and no sign that the terms changed. Microsoft's catalog says "proprietary" with no explanation.
+- Credit to use: US Department of Agriculture, Farm Production and Conservation Business Center, Geospatial Enterprise Operations.

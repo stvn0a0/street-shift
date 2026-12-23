@@ -1,0 +1,9 @@
+{
+  // The page only: python -m eval.make_page builds site/, then npx wrangler deploy
+  "name": "street-shift",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "directory": "./site" },
+  "routes": [{ "pattern": "shift.stvn0a0.dev", "custom_domain": true }]
+}
