@@ -1,0 +1,20 @@
+## logistic, scale 1.44
+inside 74.29% (95% interval 68.5% to 79.4%), answers 58.4%
+VERDICT: MISS
+
+  Thousand Oaks hills    inside 77.8% | answers 38.0% | middle bar 1.00 m east-west, 0.58 m north-south | answers over 3 m off 0.0% | refused, though under 1 m off 32%
+  Santa Cruz foothills   inside 72.6% | answers 78.2% | middle bar 0.74 m east-west, 0.47 m north-south | answers over 3 m off 6.8% | refused, though under 1 m off 28%
+
+By kind of ground
+  stretched              inside 76.8% | answers 49.4%
+  stretched and sliding  inside 77.4% | answers 49.8%
+  sliding                inside 72.0% | answers 66.3%
+  plain                  inside 72.7% | answers 66.3%
+
+Of 71 squares of 500 m with 50 or more answers, 49% have under 80% inside
+Why it refused: neighbors disagree 8%, the model isn't confident here 75%, two positions score almost the same 16%
+
+Every rule with its own scale, no vote
+  peak       scale 1.47 | inside 74.4% | answers 55.6% | worst area 71.1%
+  logistic   scale 1.44 | inside 74.3% | answers 58.4% | worst area 72.6%
+  neighbors  scale 1.58 | inside 86.0% | answers 46.4% | worst area 79.0%
