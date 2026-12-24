@@ -28,6 +28,7 @@ FIELD = Path("data/quake/M7.1_surface_displacement_v5.txt")
 MAPS = {way: Path(f"data/quake/usgs_{way}.tif") for way in ("EW", "NS")}
 LISTING = "https://www.sciencebase.gov/catalog/item/5ed55a6882ce2832f047f005?format=json"
 MAP_NAME = "18JUL07-1020010075CDD400_19JUL14-103001009654C900_west_{}.tif"
+UTM_11 = 32611  # the publisher's page says UTM zone 11N; the files name no system. WGS84, as satellite photos use
 SIDE_M, WILD_M, ENOUGH = WINDOW * PX, 10.0, 0.5
 GO_ON = 0.40
 WAYS = ("east-west", "north-south")
@@ -168,9 +169,10 @@ def check_map(path: Path) -> None:
     import rasterio
 
     with rasterio.open(path) as src:
-        at, crs = src.transform, src.crs
-        says = f"{path.name}: {crs}, {at.to_gdal()}, scale {src.scales}, offset {src.offsets}, units {src.units}, empty {src.nodata}, {src.shape}"
-        if not (crs and crs.is_projected and crs.linear_units_factor[1] == 1 and at.a > 0 > at.e and at.b == at.d == 0
+        at, crs, edge, box = src.transform, src.crs or rasterio.CRS.from_epsg(UTM_11), src.bounds, bounds(AREA)[1:]
+        covers = edge.left <= box[0] and edge.bottom <= box[1] and edge.right >= box[2] and edge.top >= box[3]
+        says = f"{path.name}: {src.crs or 'no system named, read as UTM 11N'}, {at.to_gdal()}, scale {src.scales}, offset {src.offsets}, units {src.units}, empty {src.nodata}, {src.shape}"
+        if not (covers and crs.is_projected and crs.linear_units_factor[1] == 1 and at.a > 0 > at.e and at.b == at.d == 0
                 and src.count == 1 and src.scales == (1.0,) and src.offsets == (0.0,)):
             raise NotAllowed(f"this map isn't laid out as expected. {says}")
     print(says)
@@ -181,7 +183,7 @@ def read_map(way: str, xy_sets: list[np.ndarray], wild: float) -> list[np.ndarra
     from pyproj import Transformer
 
     with rasterio.open(MAPS[way]) as src:
-        to_map = Transformer.from_crs(26911, src.crs, always_xy=True)  # NAD83 to WGS84: up to 2 m here, small beside 77 m
+        to_map = Transformer.from_crs(26911, src.crs or UTM_11, always_xy=True)  # NAD83 to WGS84: up to 2 m here, small beside 77 m
         img = src.read(1)
         return [middles(img, src.transform, src.nodata, np.stack(to_map.transform(*xy.T), 1), wild) for xy in xy_sets]
 

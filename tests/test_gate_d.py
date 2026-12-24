@@ -162,11 +162,15 @@ def test_scoring_from_end_to_end(rehearsal, change):
     np.testing.assert_allclose(json.loads((root / gate_d.THEIRS).read_text()), [[-1.6, -2.4]] * 20, atol=0.01)
 
 
+def test_a_map_that_names_no_system_is_read_as_utm_11(rehearsal):
+    assert rehearsal[0](crs=None).count("inside the bar 20 of 20") == 2
+
+
 def test_an_empty_map_is_written_up_not_a_crash(rehearsal):
     assert "inside the bar 0 of 0" in rehearsal[0](lambda v: v * 0)
 
 
-@pytest.mark.parametrize("odd", [dict(at=SOUTH_UP), dict(at=LON_LAT, crs=4326), dict(crs=None), dict(tags=(0.01,))])
+@pytest.mark.parametrize("odd", [dict(at=SOUTH_UP), dict(at=LON_LAT, crs=4326), dict(crs=None, at=Affine(10, 0, 0, 0, -10, 10000)), dict(tags=(0.01,))])
 def test_an_odd_map_is_refused_before_it_is_read(rehearsal, odd):
     run, root = rehearsal
     with pytest.raises(gate_d.NotAllowed, match="map"):
