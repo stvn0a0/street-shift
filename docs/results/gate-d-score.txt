@@ -1,0 +1,9 @@
+commit e050aa4609d4658e9543bd5db407adb1591420b0
+width 3.2, may answer: {'east-west': True, 'north-south': True}
+map: units x 1.0, signs east +1, south -1 | field slips here 115, middle 2.25 m | the map's middle jump 3.57 m
+east-west: places 54 | answered 41 | no map data 5 | inside the bar 36 of 36 | middle error 0.38 m | middle bar 1.14 m
+  guess, nothing moved: inside the bar 13 of 36 | middle error 1.44 m
+  simple places 21 of 21 | split places 15 of 15
+north-south: places 54 | answered 45 | no map data 7 | inside the bar 38 of 38 | middle error 0.11 m | middle bar 1.06 m
+  guess, nothing moved: inside the bar 1 of 38 | middle error 3.18 m
+  simple places 21 of 21 | split places 17 of 17
