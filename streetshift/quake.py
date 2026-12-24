@@ -7,7 +7,8 @@ from pathlib import Path
 
 import numpy as np
 from pyproj import Transformer
-from shapely import distance, linestrings, multilinestrings, points
+from shapely import box as square
+from shapely import distance, intersects, linestrings, multilinestrings, points
 
 from streetshift.areas import Area
 from streetshift.bars import MAX_BAR_M, PROMISE
@@ -91,6 +92,15 @@ def places(trace: Trace, step_m: float = STEP_M, box=None) -> tuple[np.ndarray, 
 
 def across_pairs(xy: np.ndarray, across: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return xy - across * APART_M / 2, xy + across * APART_M / 2
+
+
+def split_places(trace: Trace, xy: np.ndarray, across: np.ndarray) -> np.ndarray:
+    """Places where a second mapped rupture crosses between the two patches, or any mapped rupture crosses a patch."""
+    a, b = across_pairs(xy, across)
+    lines, half = np.array([linestrings(m) for m in trace.every]), HALF * PX
+    between = intersects(linestrings(np.stack([a, b], 1))[:, None], lines).sum(1)
+    cut = [intersects(square(*(p - half).T, *(p + half).T)[:, None], lines).any(1) for p in (a, b)]
+    return (between > 1) | cut[0] | cut[1]
 
 
 def far_enough(trace: Trace, xy: np.ndarray, meters: float) -> np.ndarray:

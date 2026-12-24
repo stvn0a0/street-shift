@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 
+from streetshift import quake
 from streetshift.fetch import PX
 from streetshift.pairs import warp
 from streetshift.quake import Trace, across_pairs, far_enough, jumps, places, read_trace, same_flight, same_side_pairs, width_from_pairs
@@ -134,3 +135,12 @@ def test_a_direction_with_few_pairs_gives_no_answers():
     p.usable[60:, 0] = False
     found = width_from_pairs(p, 3.2)
     assert found.width == 3.2 and found.ways == (False, True)
+
+
+def test_places_with_a_second_rupture_are_marked():
+    up = lambda x: np.array([[x, -5000.0], [x, 5000.0]])
+    xy, across = np.array([[0.0, 0.0]]), np.array([1.0, 0.0])
+    marked = lambda *more: bool(quake.split_places(quake.Trace([up(0)], [up(0), *map(up, more)]), xy, across)[0])
+    assert not marked() and not marked(400)
+    assert marked(100)  # between the patches
+    assert marked(230)  # through the east patch
