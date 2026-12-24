@@ -50,6 +50,16 @@ def mosaic(sources, origin, shape) -> np.ndarray:
     return out
 
 
+def flight_map(sources, numbers: list[int], origin, shape) -> np.ndarray:
+    """Which flight each pixel of the mosaic came from, 1 and up; 0 = no data."""
+    return mosaic([(np.where(img > 0, n, 0).astype(np.uint8), tr) for (img, tr), n in zip(sources, numbers)], origin, shape)
+
+
+def flights(area: Area, year: int) -> np.ndarray:
+    """Saved with the photo by load_area. Photos fetched before this existed have none."""
+    return np.load(PHOTOS / f"{slug(area)}_{year}_flights.npy")
+
+
 def photo_files(area: Area, year: int) -> list[dict]:
     """Catalog entries for this area and year; the date covering the most ground comes first."""
     epsg, x0, y0, x1, y1 = bounds(area)
@@ -105,7 +115,10 @@ def load_area(area: Area, year: int) -> np.ndarray:
         return np.load(path)
     _, x0, y1 = area_grid(area)
     files = photo_files(area, year)
-    img = mosaic([read_part(f, x0, y1, shape_of(area)) for f in files], (x0, y1), shape_of(area))
+    parts = [read_part(f, x0, y1, shape_of(area)) for f in files]
+    img = mosaic(parts, (x0, y1), shape_of(area))
+    days = sorted({f["date"] for f in files})
+    np.save(PHOTOS / f"{slug(area)}_{year}_flights.npy", flight_map(parts, [days.index(f["date"]) + 1 for f in files], (x0, y1), shape_of(area)))
     note = dict(files=[f["id"] for f in files], dates=sorted({f["date"] for f in files}),
                 filled=round(float((img > 0).mean()), 5))
     path.with_suffix(".json").write_text(json.dumps(note, indent=1))
