@@ -3,6 +3,7 @@ import re
 import numpy as np
 import pytest
 
+from eval.draw_gate_d import for_page
 from streetshift import survey
 from streetshift.nearby import rows
 from streetshift.page import map_cells, patch_entry, pick, reads_right, shares_of_bar, totals
@@ -108,7 +109,7 @@ def test_dropped_patches_are_replaced():
 
 def page_sections():
     html = open("web/page/index.html", encoding="utf8").read()
-    return "".join(re.search(rf'<section id="{name}">.*?</section>', html, re.S)[0] for name in ("tested", "compared", "failures"))
+    return "".join(re.search(rf'<section id="{name}">.*?</section>', html, re.S)[0] for name in ("tested", "compared", "quake", "failures"))
 
 
 def test_page_numbers_match_results():
@@ -136,3 +137,10 @@ def test_shown_numbers_agree_with_the_verdict():
 def test_chart_cannot_be_joined_with_the_patches():
     rows = shares_of_bar([0.09, -1.44, 0.3], [1.08, 0.64, 0.6])
     assert rows == [-2.25, 0.08, 0.5]  # sorted, and no bar beside them
+
+
+def test_the_fault_chart_shows_every_answer_and_no_blocked_styles():  # and one dot of each kind in the legend
+    svg = for_page()
+    assert svg.count('class="ours"') == 45 + 41 + 1 and svg.count('class="bar"') == 45 + 41
+    assert svg.count('class="usgs"') > 38 + 36  # the map also has places where the tool gave no answer
+    assert "style=" not in svg and "nan" not in svg  # the page's security header blocks inline styles

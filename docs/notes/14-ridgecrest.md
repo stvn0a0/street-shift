@@ -10,7 +10,7 @@
 
 **Lock the answers before looking.** Our jumps were saved and tagged first, and only then was the USGS map downloaded. If I had seen the map first, I could have fooled myself with small, reasonable-looking fixes.
 
-**The result:** 74 of 74 answers were inside their bars. But a promise of 90% that gives 100% means the bars are too wide. Being careful costs something: at 13 of 36 places, the east-west bar couldn't rule out "nothing moved".
+**The result:** 74 of 74 answers were inside their bars. But a promise of 90% that gives 100% means the bars are too wide. Being careful costs something: at 13 of 36 places, a lazy guess of "nothing moved" would have passed the east-west test with the same bars.
 
 ## Remember
 - No fixed reference? Measure a difference.

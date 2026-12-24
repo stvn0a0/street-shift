@@ -102,6 +102,22 @@
   <p>I also trained models to decide which matches to trust. I had said beforehand that one needed to beat a simple rule by <span data-from="docs/gate-a.md">20%</span> to be worth its complexity. Boosted trees managed <span data-from="docs/gate-a.md">9.4%</span>, and a neural network <span data-from="docs/gate-a.md">17.2%</span>. So the tool uses simple rules, and so do its error bars.</p>
 </section>
 
+<section id="quake">
+  <h2>Tried on an earthquake</h2>
+  <p>In July <span data-from="docs/gate-d.md">2019</span> an earthquake tore the desert near Ridgecrest, California. Everything nearby moved, so there was no still ground to compare with. Instead I measured how far one side of the fault jumped compared with the other. The matching and the error-bar rule are the same as for the landslide. Comparing two sides is new.</p>
+  <p>I saved the tool's answers first. Then I downloaded a movement map from the US Geological Survey (USGS), made from sharper satellite photos, and compared once.</p>
+  <table>
+    <thead><tr><th scope="col">Direction</th><th scope="col">Inside the bar</th><th scope="col">Middle difference</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">North and south</th><td data-from="docs/gate-d.md">38 of 38</td><td data-from="docs/gate-d.md">0.11 m</td></tr>
+      <tr><th scope="row">East and west</th><td data-from="docs/gate-d.md">36 of 36</td><td data-from="docs/gate-d.md">0.38 m</td></tr>
+    </tbody>
+  </table>
+  <figure class="chart"><!-- fault chart -->
+  <figcaption>One place every <span data-from="docs/gate-d.md">200 m</span> along the fault, from south-east to north-west. Gaps are places where the tool couldn't tell or the map has too little data.</figcaption></figure>
+  <p>Both methods match photos, so this is agreement, not proof. The bars promise <span data-from="docs/gate-d.md">90%</span> and caught everything that could be checked, so they're wider than they need to be here. For <span data-from="docs/gate-d.md">13</span> of the <span data-from="docs/gate-d.md">36</span> east-west answers, a guess that nothing moved would have passed too. The tool gave an answer in at least one direction at <span data-from="docs/gate-d.md">47 of 54</span> places.</p>
+</section>
+
 <section id="failures">
   <h2>Failures</h2>
   <p>Every pass line was written down before the result was known. These are the ones it missed, and what it still does badly.</p>
@@ -123,6 +139,7 @@
   <ul>
     <li>Photos: National Agriculture Imagery Program (NAIP). US Department of Agriculture, Farm Production and Conservation Business Center, Geospatial Enterprise Operations.</li>
     <li>Survey and slide boundary: <a href="https://www.rpvca.gov/1426/Landslide-Surveys-and-Mapping">City of Rancho Palos Verdes</a>. The city has its own land movement map, built from its surveys, and <a href="https://pvlandslide.com/maps.html">PVLandslide.com</a> maps the latest ones.</li>
+    <li>Earthquake: USGS <a href="https://doi.org/10.5066/P9QRZ6NR">movement map</a> (Barnhart, Gold and Hollingsworth) and <a href="https://doi.org/10.5066/P986ILE2">fault map</a> (DuRoss, Gold, Scharer and Dawson).</li>
     <li>This slide from above: <a href="https://www.kiss.caltech.edu/workshops/gazing/presentations/rathje.pdf">Rathje, 2014</a>; <a href="https://doaj.org/article/33d34a1add274f55a16edbf2e990010b">Bouali and others, 2019</a>; <a href="https://www.theia-land.fr/wp-content/uploads/2025/06/C2ROP-SDetect03-28mai2025-3-Provost.pdf">Provost and others, 2025</a>; <a href="https://www.jpl.nasa.gov/news/nasa-radar-imagery-reveals-details-about-los-angeles-area-landslides">NASA/JPL radar, 2025</a>.</li>
     <li>Trained matchers for ground motion: <a href="https://arxiv.org/abs/2504.13452">MicroFlow</a>; <a href="https://agupubs.onlinelibrary.wiley.com/doi/abs/10.1029/2024JH000174">Montagnon and others, 2024</a>, and their GeoFlowNet; two UCLA preprints, <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7422894">dense optical flow with LiDAR checks</a> and <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7424562">RAFT-Quake</a>.</li>
   </ul>
