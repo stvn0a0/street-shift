@@ -14,6 +14,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from core import build as core
+from eval.draw_gate_d import for_page
 from eval.gate_c import MOVED_M, SOUTH, measure
 from eval.slide_check import wide
 from streetshift.areas import AREAS
@@ -119,6 +120,7 @@ def dress() -> None:
     """The words, the look and the scripts, around data that is already there; and everything again in one file."""
     shutil.copy(core.build()[1], SITE / "matcher.wasm")
     words = (WEB / "index.html").read_text(encoding="utf8")
+    words = words.replace("<!-- fault chart -->", for_page())
     (SITE / "index.html").write_text(re.sub(r' data-from="[^"]+"', "", words), encoding="utf8", newline="\n")
     shutil.copy(WEB / "style.css", SITE)
     shutil.copy(WEB / "_headers", SITE)

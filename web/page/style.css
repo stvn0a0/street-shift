@@ -89,6 +89,15 @@ tbody tr:first-child > * { font-weight: 600; }
 #failures > ul > li { margin-bottom: 1.1rem; }
 .chart { margin: 1rem 0 0; max-width: 34rem; }
 .chart svg { width: 100%; }
+#quake tbody tr:first-child > * { font-weight: 400; }
+#quake .chart { margin: 1.5rem 0; max-width: 40rem; }
+#quake svg { margin-bottom: 0.6rem; }
+#quake .title { fill: var(--ink); }
+#quake .grid { stroke: #3d3d3d; }
+#quake .zero { stroke: var(--edge); }
+#quake .bar { stroke: var(--ink); stroke-width: 2; stroke-opacity: 0.3; }
+#quake .ours { fill: var(--ink); }
+#quake .usgs { fill: #35c27a; stroke: var(--room); stroke-width: 0.75; }
 footer { margin-top: 4.5rem; padding-top: 1.75rem; border-top: 1px solid var(--rule); font-size: 0.9375rem; color: var(--soft); }
 footer h2 { color: var(--ink); font-size: 1.5rem; }
 footer li { margin-bottom: 0.4rem; }

@@ -15,7 +15,8 @@ OURS, USGS, FIELD, BACK, INK, SOFT, GRID = "#338ced", "#e76624", "#00a888", "#19
 LEFT, WIDE, HIGH, GAP, TOP = 62, 800, 200, 62, 100
 
 
-def main() -> None:
+def saved():
+    """Kilometers along the fault, our jumps, bars and which are answers, the map's jumps, the fault's direction, and its south-east end."""
     k = json.loads(Path(ANSWERS).read_text())
     xy, across, moved = np.array(k["xy"]), np.array(k["across"]), np.array(k["moved"])
     bars = np.array([[np.inf if v is None else v for v in b] for b in k["bars"]])
@@ -23,7 +24,39 @@ def main() -> None:
     theirs = np.array(json.loads(Path(THEIRS).read_text()), float)
     along = np.array([-across[1], across[0]])  # toward the north-west
     start = (xy @ along).min()
-    km = (xy @ along - start) / 1000
+    return (xy @ along - start) / 1000, moved, bars, said, theirs, along, start
+
+
+def for_page() -> str:
+    """A smaller chart that can still be read on a phone. The page's style sheet gives the colors."""
+    km, moved, bars, said, theirs, _, _ = saved()
+    left, wide, high, out = 40, 372, 150, []
+    x = lambda v: left + v / 11 * wide
+    text = lambda at_x, at_y, words, more="": out.append(f'<text x="{at_x:.1f}" y="{at_y:.1f}"{more}>{words}</text>')
+    out.append('<circle class="ours" cx="46" cy="10" r="4"/><circle class="usgs" cx="236" cy="10" r="3"/>')
+    text(56, 14, "this tool, with its error bar"), text(246, 14, "USGS map")
+    for n, (way, title) in enumerate(((1, "How far north the west side jumped"), (0, "How far west the west side jumped"))):
+        top = 56 + n * (high + 44)
+        y = lambda v: top + high - (v + 1.5) / 6.5 * high
+        text(left, top - 10, title, ' class="title"')
+        for v in range(-1, 6):
+            out.append(f'<line class="{"zero" if v == 0 else "grid"}" x1="{left}" x2="{left + wide}" y1="{y(v):.1f}" y2="{y(v):.1f}"/>')
+            if v % 2 == 0:
+                text(left - 8, y(v) + 4, f"{v} m", ' text-anchor="end"')
+        for i in np.flatnonzero(said[:, way]):
+            out.append(f'<line class="bar" x1="{x(km[i]):.1f}" x2="{x(km[i]):.1f}" y1="{y(-moved[i, way] - bars[i, way]):.1f}" y2="{y(-moved[i, way] + bars[i, way]):.1f}"/>')
+        for name, r, those, values in (("ours", 3, said, moved), ("usgs", 2.3, np.isfinite(theirs), theirs)):
+            for i in np.flatnonzero(those[:, way]):
+                out.append(f'<circle class="{name}" cx="{x(km[i]):.1f}" cy="{y(-values[i, way]):.1f}" r="{r}"/>')
+    low = 56 + 2 * high + 44
+    for v in range(0, 11, 2):
+        text(x(v), low + 18, f"{v} km", ' text-anchor="middle"')
+    return (f'<svg viewBox="0 0 420 {low + 24}" role="img" aria-label="Jumps along the fault: this tool beside the US Geological Survey map, north and west">'
+            + "".join(out) + "</svg>")
+
+
+def main() -> None:
+    km, moved, bars, said, theirs, along, start = saved()
     field = field_slips(bounds(AREA)[1:])
     field_km = (field[:, :2] @ along - start) / 1000
     end = np.ceil(km.max())
