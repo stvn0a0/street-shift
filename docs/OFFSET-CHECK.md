@@ -1,6 +1,6 @@
 # Where does the 1.2 m offset come from? Result, 2026-12-22
 
-**Verdict: FAIL by the line written beforehand** (`offset-check/PROTOCOL.md`). The error can't be fully removed without GPS, so the pitch must be built around it.
+**Verdict: FAIL by the line written beforehand**. The error can't be fully removed without GPS, so the pitch must be built around it.
 
 | Test (2022 to 2024 photos) | Needed | Got |
 |---|---|---|

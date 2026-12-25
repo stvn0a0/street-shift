@@ -8,7 +8,7 @@
 
 ## Step 1: checking the bars on the photos alone
 
-Two patches on the same side of the fault, 400 m apart and at least 600 m from every mapped rupture, should show no jump. What they do show is mostly the tool's own error. The lines were fixed in `PLAN-7.md` before any measurement. Command: `python -m eval.gate_d check`
+Two patches on the same side of the fault, 400 m apart and at least 600 m from every mapped rupture, should show no jump. What they do show is mostly the tool's own error. The lines were fixed before any measurement: `FEWEST` and `WIDEST` in `streetshift/quake.py`, `GO_ON` in `eval/gate_d.py`. Command: `python -m eval.gate_d check`
 
 | Line | Needed | Got |
 |---|---|---|
