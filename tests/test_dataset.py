@@ -1,7 +1,9 @@
 import numpy as np
 import torch
 
-from streetshift.dataset import fit_plane, grid_points, measure, plane_at
+from streetshift import dataset
+from streetshift.areas import AREAS
+from streetshift.dataset import build, fit_plane, grid_points, measure, plane_at
 from streetshift.pairs import Added, warp
 from tests.test_match import ground
 
@@ -115,3 +117,21 @@ def test_wide_signs_see_a_stretched_neighborhood():
     f[1, 5:8, 5:8, 0] = 0  # but the nearest neighbors agree
     calm, stretched = wide_signs(f)
     assert stretched[2] > 3.5 and calm[2] == 0
+
+
+def test_tables_made_differently_are_kept_apart(tmp_path, monkeypatch):
+    """With 8 versions, a share of 0.060 deforms none of them and 0.065 deforms one."""
+    img, made = ground(300), []
+    monkeypatch.setattr(dataset, "TABLES", tmp_path)
+    monkeypatch.setattr(dataset, "load_area", lambda area, year: img)
+    monkeypatch.setattr(dataset, "still_ground", lambda area: np.ones(img.shape, bool))
+    monkeypatch.setattr(dataset, "add_shift", lambda a, b, key, deform, slide: made.append((bool(deform), bool(slide))) or pair(img, 1, 0))
+
+    def kinds(deform_share, slide_share):
+        made.clear()
+        build(AREAS[0], (2022, 2024), 8, deform_share, 1, slide_share)
+        return tuple(np.sum(made, 0)) if made else "kept"
+
+    assert [kinds(0.060, 0), kinds(0.065, 0), kinds(0, 0.065)] == [(0, 0), (1, 0), (0, 1)]
+    assert [kinds(0.050, 0), kinds(0.065, 0), kinds(0, 0.065)] == ["kept"] * 3
+    assert kinds(0.5, 0.5) == (4, 4) and (tmp_path / "topanga_2022-2024_v8_d50_l50_s1" / "done.json").exists()  # as already saved
