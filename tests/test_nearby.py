@@ -84,6 +84,18 @@ def test_good_ground_never_narrows_below_usual():
     assert nearby_scale(still(0.01), Flat(), 2.4) == 2.4
 
 
+def test_the_usual_width_must_keep_the_promise_too():
+    """Wider bars can pass the 1.5 m limit. The answers that are left must still be enough, and right."""
+    assert nearby_scale(still(0.01), Flat(0.5), 3.0) == 3.0
+    assert nearby_scale(still(0.01), Flat(0.5), 3.2) is None  # 1.6 m bars: no answers at all
+    assert nearby_scale(still(0.01), Flat(0.8), 2.0) is None
+    t, rule = still(0.01), Flat()
+    t.error_m[:100] = 5
+    rule.bars = lambda t: np.where((np.arange(len(t)) < 100)[:, None], 0.3, 1.0) * np.ones((1, 2))
+    assert nearby_scale(t, rule, 1.0) == 1.0
+    assert nearby_scale(t, rule, 2.0) is None  # only the 100 wrong ones still answer
+
+
 def test_scattered_moving_patches_only_widen():
     t = still(0.1)
     before = nearby_scale(t, Flat(), 1.0)
