@@ -21,8 +21,19 @@ def get_json(url: str, body: dict | None = None, tries: int = 4) -> dict:
 
 
 def search(collection: str, bbox: list[float]) -> list[dict]:
-    body = {"collections": [collection], "bbox": bbox, "limit": 100}
-    return get_json(f"{CATALOG}/stac/v1/search", body)["features"]
+    """Everything the catalog has there. It answers in pages, and each one says how to ask for the next."""
+    url, body, found = f"{CATALOG}/stac/v1/search", {"collections": [collection], "bbox": bbox, "limit": 100}, []
+    while True:
+        page = get_json(url, body)
+        found += page["features"]
+        following = next((link for link in page.get("links", []) if link["rel"] == "next"), None)
+        if following is None:
+            return found
+        url, more = following["href"], following.get("body", {})
+        if following.get("method", "GET").upper() == "GET":
+            body = None
+        else:
+            body = {**(body or {}), **more} if following.get("merge") else more
 
 
 def signed(collection: str, href: str) -> str:
