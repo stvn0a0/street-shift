@@ -16,6 +16,7 @@ MIDDLE_M, RING_M = 750, 850  # half the square being judged, and where the still
 MIN_STILL = 500  # fewer still patches than this can't judge a hill
 MAX_STRETCH = 4.2  # see stretch(). Layouts up to 4.7 held on the 12 new hills and 5.7 failed (eval/looks/which_sides.py)
 MIN_ANSWERED = 100  # nor can a share worked out from fewer answers than this
+CLEAR = 1.5  # peak ratio above which a match is used to line the photos up
 WIDTHS = np.arange(10, 151) / 10
 FLOOR_M = 0.05
 PLAIN = (6, 7)  # of the eight made-up versions, the two where nothing stretches or slides
@@ -67,8 +68,8 @@ def split_ground(t: Table) -> tuple[np.ndarray, np.ndarray]:
 
 
 def level(t: Table, ring: np.ndarray) -> Table:
-    """Take out the overall tilt between the photos as seen from the still ground alone."""
-    use = ring & (t.ratio > 1.5)
+    """Take out the overall tilt between the photos as seen from the still ground alone. Where that can't be done, why_not says so."""
+    use = ring & (t.ratio > CLEAR)
     if use.sum() < 3:
         return t
     tilt = fit_plane(t.x[use], t.y[use], t.error_m[use] / PX)
@@ -98,9 +99,11 @@ def stretch(still: Table, x=None, y=None) -> float:
 
 
 def why_not(still: Table, places=(None, None)) -> str | None:
-    """Why this ground can't be used to judge the square, going only by where it is."""
+    """Why this ground can't be used to judge the square, going only by where it is and which matches are clear."""
     if len(np.unique(np.stack([still.x, still.y], 1)[~still.blank], axis=0)) < MIN_STILL:
         return "too little still ground around it"
+    if np.linalg.matrix_rank(plane_terms(still.x, still.y)[still.ratio > CLEAR]) < 3:  # level() can't fit a tilt to these
+        return "too few clear matches on the still ground, or all of them in one line"
     if stretch(still, *places) > MAX_STRETCH:
         return "nearly all the still ground is on one side"
     return None

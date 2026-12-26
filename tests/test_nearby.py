@@ -163,6 +163,23 @@ def test_ground_on_one_side_refuses():
         assert stretch(some(t, two)) < MAX_STRETCH and why_not(some(t, two)) is None
 
 
+def test_ground_in_one_line_refuses():
+    """A line of places says nothing about the tilt across it, however many places there are."""
+    along = np.arange(len(still(0.1))) % 500 * 10
+    for x, y in ((along, 0 * along + 2500), (0 * along + 1200, along), (along, along), (along, 5000 - along)):
+        t = dataclasses.replace(still(0.1), x=x, y=y)
+        assert "line" in why_not(t) and nearby_scale(t, Flat(), 1.0) is None
+
+
+def test_the_tilt_needs_clear_matches_that_are_spread_out():
+    """Only clear matches are used to line the photos up, so the unclear ones around them don't help."""
+    t = still(0.1)
+    t.ratio[t.y != t.y[0]] = 1.2
+    assert (t.ratio > 1.5).sum() > 100 and "line" in why_not(t)
+    t.ratio[:] = 1.2
+    assert "clear" in why_not(t) and nearby_scale(t, Flat(), 1.0) is None
+
+
 def test_ground_all_moving_together_cannot_be_seen():
     """A known limit: moves are measured against the ground around, so if all of that moves as one, the answer shifts with it."""
     t = ground(spread=(0.1, 0.1))
