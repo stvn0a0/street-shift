@@ -30,6 +30,12 @@ async function picture(name: string): Promise<HTMLImageElement> {
   return img;
 }
 
+/** The middle of the square nearest to v, kept at least one step inside the picture. first is the middle of any square. */
+export function onGrid(v: number, first: number, step: number, size: number): number {
+  const low = Math.ceil((step - first) / step), high = Math.floor((size - step - first) / step);
+  return first + Math.min(high, Math.max(low, Math.round((v - first) / step))) * step;
+}
+
 export async function startMap(): Promise<void> {
   const [cells, before, after] = await Promise.all([readJson<Cells>("map.json"), picture("2022.webp"), picture("2024.webp")]);
   const map = by<HTMLCanvasElement>("map"), way = by<HTMLSelectElement>("way"), years = by<HTMLInputElement>("years");
@@ -140,7 +146,7 @@ export async function startMap(): Promise<void> {
     else if (e.key === "-") closer(1 / 1.5);
     else if (go) {
       const [x, y] = chosen ?? nearest(width / 2, height / 2);
-      chosen = [Math.min(width - step, Math.max(step, x + go[0] * step)), Math.min(height - step, Math.max(step, y + go[1] * step))];
+      chosen = [onGrid(x + go[0] * step, cells.x[0], step, width), onGrid(y + go[1] * step, cells.y[0], step, height)];
       const [seen, tall] = [width / zoom, height / zoom];
       if (chosen[0] < left || chosen[0] > left + seen) left = chosen[0] - seen / 2;
       if (chosen[1] < top || chosen[1] > top + tall) top = chosen[1] - tall / 2;
