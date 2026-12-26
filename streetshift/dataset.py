@@ -171,7 +171,9 @@ def measure(pair: Added, ok: np.ndarray, plane: np.ndarray, name: str) -> Table:
 
 def build(area: Area, years: tuple[int, int], versions: int, deform_share: float, seed: int,
           slide_share: float = 0.0) -> Table:
-    folder = TABLES / f"{slug(area)}_{years[0]}-{years[1]}_v{versions}_d{int(deform_share * 100)}_l{int(slide_share * 100)}_s{seed}"
+    deformed, sliding = round(versions * deform_share), round(versions * slide_share)
+    share = lambda n: f"{100 * n / versions:g}"  # of the versions really made that way, whatever share was asked for
+    folder = TABLES / f"{slug(area)}_{years[0]}-{years[1]}_v{versions}_d{share(deformed)}_l{share(sliding)}_s{seed}"
     names = [f.name for f in fields(Table)]
     if (folder / "done.json").exists():
         return Table(**{n: np.load(folder / f"{n}.npy", mmap_mode="r" if n in BIG else None) for n in names})
@@ -180,7 +182,7 @@ def build(area: Area, years: tuple[int, int], versions: int, deform_share: float
     m = match(a, b, x, y)
     use = ok[y, x] & (m.ratio > 1.5)
     plane = fit_plane(x[use], y[use], m.shift[use])
-    parts, deformed, sliding = [], round(versions * deform_share), round(versions * slide_share)
+    parts = []
     for v in range(versions):
         slides = versions // 4 <= v < versions // 4 + sliding  # overlaps half of the deformed versions
         key = np.random.SeedSequence([seed, AREAS.index(area), years[0], v]).generate_state(1)[0]
