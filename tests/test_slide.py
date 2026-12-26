@@ -6,11 +6,13 @@ import torch
 
 from streetshift.areas import Area, bounds
 from streetshift.dataset import MARGIN, STEP, grid_points
-from streetshift.fetch import PX, shape_of
+from streetshift.fetch import PX, SIDE, shape_of
 from streetshift.nearby import TwoWay
 from streetshift.pairs import add_inside, warp
 from streetshift.slide import answer_each, measure_at, measure_grid
+from tests.tables import made_up
 from tests.test_match import ground as picture
+from tests.test_nearby import still
 
 SIZE = 2400
 A = picture(SIZE)
@@ -83,6 +85,19 @@ def test_one_sided_ground_refuses_everything():
     inside, _ = split(t)
     r = answer_each(rows(t, inside), rows(t, t.x < 500), Flat(), 1.0)
     assert not r.answered.any() and r.reason
+
+
+def test_photos_that_cannot_be_lined_up_refuse_everything():
+    """With no clear match on the still ground, the photos' own 0.6 m offset would be reported as movement."""
+    target, ground = made_up(1), still(0.01)
+    target.x[:] = target.y[:] = SIDE // 2
+    for t in (target, ground):
+        t.shift[:], t.error_m[:] = [0, 1], [0, PX]
+    clear = answer_each(target, ground, Flat(0.4, 0.4), 3.2)
+    assert clear.answered.all() and np.abs(clear.moved_m).max() < 0.01
+    ground.ratio[:] = 1.2
+    r = answer_each(target, ground, Flat(0.4, 0.4), 3.2)
+    assert not r.answered.any() and "clear" in r.reason
 
 
 def test_points_match_the_grid():
