@@ -115,6 +115,8 @@ def load_area(area: Area, year: int) -> np.ndarray:
         return np.load(path)
     _, x0, y1 = area_grid(area)
     files = photo_files(area, year)
+    if not files:  # nothing is saved, so the next call asks the catalog again
+        raise LookupError(f"the catalog has no {year} photos of {area.name}")
     parts = [read_part(f, x0, y1, shape_of(area)) for f in files]
     img = mosaic(parts, (x0, y1), shape_of(area))
     days = sorted({f["date"] for f in files})

@@ -1,8 +1,12 @@
+import json
+
 import numpy as np
 import pytest
 from affine import Affine
 
-from streetshift.fetch import flight_map, mosaic
+from streetshift import fetch
+from streetshift.areas import Area, bounds
+from streetshift.fetch import flight_map, load_area, mosaic
 
 PX = 0.6
 X0, Y1 = 366654.0, 3742494.0
@@ -51,3 +55,18 @@ def test_flight_map_matches_the_mosaic():
     first, second = source(whole[:, :60], 0, 0), source(whole[:, 40:], 40, 0)
     got = flight_map([first, second], [1, 2], (X0, Y1), (60, 110))
     assert (got[:, :60] == 1).all() and (got[:, 60:100] == 2).all() and (got[:, 100:] == 0).all()
+
+
+def test_no_photos_found_saves_nothing_and_is_asked_again(tmp_path, monkeypatch):
+    """A blank photo in the cache would be used from then on, even once the catalog has the real one."""
+    hill, found = Area("Made up hill", -118.59, 34.09, "test"), []
+    epsg, west, _, _, north = bounds(hill)
+    monkeypatch.setattr(fetch, "PHOTOS", tmp_path)
+    monkeypatch.setattr(fetch, "photo_files", lambda area, year: found)
+    monkeypatch.setattr(fetch, "read_part", lambda f, x0, y1, shape: (np.full(shape, 9, np.uint8), Affine(PX, 0, x0, 0, -PX, y1)))
+    (tmp_path / "made-up-hill_grid.json").write_text(json.dumps([epsg, west, north]))
+    with pytest.raises(LookupError, match="no 2022 photos of Made up hill"):
+        load_area(hill, 2022)
+    assert [p.name for p in tmp_path.iterdir()] == ["made-up-hill_grid.json"]
+    found.append(dict(id="one", date="2022-05-01"))
+    assert (load_area(hill, 2022) == 9).all()
