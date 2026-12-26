@@ -114,5 +114,5 @@ def nearby_scale(still: Table, rule, usual: float, places=(None, None)) -> float
     if why_not(still, places):
         return None
     right, count = shares(still, rule).T
-    fine = np.flatnonzero((right >= PROMISE) & (count >= MIN_ANSWERED))
-    return max(float(WIDTHS[fine[0]]), usual) if len(fine) else None
+    fine = np.flatnonzero((WIDTHS >= usual - 1e-9) & (right >= PROMISE) & (count >= MIN_ANSWERED))
+    return float(WIDTHS[fine[0]]) if len(fine) else None
