@@ -101,3 +101,7 @@ The tests use made-up ground, so they need no downloads. The photos, the city's 
 - Survey and slide boundary: [City of Rancho Palos Verdes](https://www.rpvca.gov/1426/Landslide-Surveys-and-Mapping).
 - Earthquake: USGS [movement map](https://doi.org/10.5066/P9QRZ6NR) (Barnhart, Gold and Hollingsworth), and [fault map and field slips](https://doi.org/10.5066/P986ILE2) (DuRoss, Gold, Scharer and Dawson).
 - Measuring this slide from above isn't new, and neither is training a matcher for ground motion. The [page](https://shift.stvn0a0.dev) lists the earlier work.
+
+## License
+
+My code is under the [MIT license](LICENSE).
