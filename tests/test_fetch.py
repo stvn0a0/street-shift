@@ -6,7 +6,7 @@ from affine import Affine
 
 from streetshift import fetch
 from streetshift.areas import Area, bounds
-from streetshift.fetch import flight_map, load_area, mosaic
+from streetshift.fetch import Unusable, area_grid, flight_map, load_area, mosaic, save
 
 PX = 0.6
 X0, Y1 = 366654.0, 3742494.0
@@ -70,3 +70,59 @@ def test_no_photos_found_saves_nothing_and_is_asked_again(tmp_path, monkeypatch)
     assert [p.name for p in tmp_path.iterdir()] == ["made-up-hill_grid.json"]
     found.append(dict(id="one", date="2022-05-01"))
     assert (load_area(hill, 2022) == 9).all()
+
+
+@pytest.fixture
+def hill(tmp_path, monkeypatch):
+    """A made-up hill whose catalog has one photo. Returns it with the share of its width that the photo covers, which a test may change."""
+    hill, share = Area("Made up hill", -118.59, 34.09, "test"), [1.0]
+    epsg, west, _, _, north = bounds(hill)
+    monkeypatch.setattr(fetch, "PHOTOS", tmp_path)
+    monkeypatch.setattr(fetch, "photo_files", lambda area, year: [dict(id="one", date="2022-05-01")])
+    monkeypatch.setattr(fetch, "read_part", lambda f, x0, y1, shape: (
+        np.full((shape[0], round(shape[1] * share[0])), 9, np.uint8), Affine(PX, 0, x0, 0, -PX, y1)))
+    (tmp_path / "made-up-hill_grid.json").write_text(json.dumps([epsg, west, north]))
+    return hill, share
+
+
+def test_an_incomplete_photo_is_not_saved(hill, tmp_path):
+    hill, share = hill
+    share[0] = 0.25
+    with pytest.raises(Unusable, match="2022 photos cover only 25.0% of Made up hill"):
+        load_area(hill, 2022)
+    assert [p.name for p in tmp_path.iterdir()] == ["made-up-hill_grid.json"]
+    share[0] = 1.0
+    assert (load_area(hill, 2022) == 9).all() and (load_area(hill, 2022) == 9).all()
+    assert not list(tmp_path.glob("*.part"))
+
+
+def test_a_damaged_photo_is_named(hill, tmp_path):
+    hill, _ = hill
+    load_area(hill, 2022)
+    path = tmp_path / "made-up-hill_2022.npy"
+    for left in (path.read_bytes()[:1000], b""):
+        path.write_bytes(left)
+        with pytest.raises(Unusable, match="made-up-hill_2022.npy is damaged. Delete it"):
+            load_area(hill, 2022)
+
+
+def test_a_save_that_breaks_off_leaves_nothing(tmp_path, monkeypatch):
+    def breaks_off(out, data):
+        out.write(b"half")
+        raise KeyboardInterrupt
+
+    save(tmp_path / "old.npy", np.arange(3))
+    monkeypatch.setattr(np, "save", breaks_off)
+    for name in ("old.npy", "new.npy"):
+        with pytest.raises(KeyboardInterrupt):
+            save(tmp_path / name, np.arange(5))
+    assert [p.name for p in tmp_path.iterdir()] == ["old.npy"]
+    np.testing.assert_array_equal(np.load(tmp_path / "old.npy"), np.arange(3))
+
+
+def test_a_hill_without_photos_to_line_up_with_says_so(tmp_path, monkeypatch):
+    monkeypatch.setattr(fetch, "PHOTOS", tmp_path)
+    monkeypatch.setattr(fetch, "photo_files", lambda area, year: [])
+    with pytest.raises(Unusable, match="no 2022 photos of Made up hill"):
+        area_grid(Area("Made up hill", -118.59, 34.09, "test"))
+    assert not list(tmp_path.iterdir())

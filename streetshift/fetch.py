@@ -2,6 +2,7 @@
 
 import json
 import math
+import uuid
 from pathlib import Path
 
 import numpy as np
@@ -17,10 +18,15 @@ PX = 0.6  # meters
 SIDE = round(SIZE_M / PX)
 PHOTOS = Path("data/photos")
 GRID_YEAR = 2022
+FILLED = 0.99  # a photo with less of its ground than this is not saved
 GDAL = dict(
     GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_MULTIRANGE="YES",
     GDAL_HTTP_MERGE_CONSECUTIVE_RANGES="YES", GDAL_HTTP_MAX_RETRY="4", GDAL_HTTP_RETRY_DELAY="3",
 )
+
+
+class Unusable(LookupError):
+    """Photos or a mask that can't be downloaded or read. The message says what is wrong."""
 
 
 def shape_of(area: Area) -> tuple[int, int]:
@@ -30,6 +36,28 @@ def shape_of(area: Area) -> tuple[int, int]:
 
 def slug(area: Area) -> str:
     return area.name.lower().replace(" ", "-")
+
+
+def save(path: Path, data: np.ndarray | str) -> None:
+    """Written under another name first, so a run that breaks off never leaves half a file behind."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    half_done = path.with_name(f"{path.name}.{uuid.uuid4().hex[:8]}.part")
+    try:
+        if isinstance(data, str):
+            half_done.write_text(data)
+        else:
+            with half_done.open("wb") as out:
+                np.save(out, data)
+        half_done.replace(path)
+    finally:
+        half_done.unlink(missing_ok=True)
+
+
+def load(path: Path) -> np.ndarray:
+    try:
+        return np.load(path)
+    except (ValueError, EOFError) as problem:
+        raise Unusable(f"{path} is damaged. Delete it and run this again to download it anew.") from problem
 
 
 def mosaic(sources, origin, shape) -> np.ndarray:
@@ -57,7 +85,7 @@ def flight_map(sources, numbers: list[int], origin, shape) -> np.ndarray:
 
 def flights(area: Area, year: int) -> np.ndarray:
     """Saved with the photo by load_area. Photos fetched before this existed have none."""
-    return np.load(PHOTOS / f"{slug(area)}_{year}_flights.npy")
+    return load(PHOTOS / f"{slug(area)}_{year}_flights.npy")
 
 
 def photo_files(area: Area, year: int) -> list[dict]:
@@ -89,11 +117,13 @@ def area_grid(area: Area) -> tuple[int, float, float]:
     if path.exists():
         return tuple(json.loads(path.read_text()))
     epsg, x0, _, _, y1 = bounds(area)
-    f = photo_files(area, GRID_YEAR)[0]
+    files = photo_files(area, GRID_YEAR)
+    if not files:
+        raise Unusable(f"the catalog has no {GRID_YEAR} photos of {area.name}, and every year is lined up with those")
+    f = files[0]
     west = f["x"] + math.floor((x0 - f["x"]) / PX) * PX
     north = f["y"] - math.floor((f["y"] - y1) / PX) * PX
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps([epsg, round(west, 3), round(north, 3)]))
+    save(path, json.dumps([epsg, round(west, 3), round(north, 3)]))
     return epsg, round(west, 3), round(north, 3)
 
 
@@ -112,17 +142,20 @@ def read_part(f: dict, x0: float, y1: float, shape=(SIDE, SIDE)) -> tuple[np.nda
 def load_area(area: Area, year: int) -> np.ndarray:
     path = PHOTOS / f"{slug(area)}_{year}.npy"
     if path.exists():
-        return np.load(path)
+        return load(path)
     _, x0, y1 = area_grid(area)
     files = photo_files(area, year)
     if not files:  # nothing is saved, so the next call asks the catalog again
-        raise LookupError(f"the catalog has no {year} photos of {area.name}")
+        raise Unusable(f"the catalog has no {year} photos of {area.name}")
     parts = [read_part(f, x0, y1, shape_of(area)) for f in files]
     img = mosaic(parts, (x0, y1), shape_of(area))
+    filled = float((img > 0).mean())
+    if filled < FILLED:
+        raise Unusable(f"the catalog's {year} photos cover only {filled:.1%} of {area.name}, so nothing was saved")
     days = sorted({f["date"] for f in files})
-    np.save(PHOTOS / f"{slug(area)}_{year}_flights.npy", flight_map(parts, [days.index(f["date"]) + 1 for f in files], (x0, y1), shape_of(area)))
+    save(PHOTOS / f"{slug(area)}_{year}_flights.npy", flight_map(parts, [days.index(f["date"]) + 1 for f in files], (x0, y1), shape_of(area)))
     note = dict(files=[f["id"] for f in files], dates=sorted({f["date"] for f in files}),
-                filled=round(float((img > 0).mean()), 5))
-    path.with_suffix(".json").write_text(json.dumps(note, indent=1))
-    np.save(path, img)
+                filled=round(filled, 5))
+    save(path.with_suffix(".json"), json.dumps(note, indent=1))
+    save(path, img)
     return img

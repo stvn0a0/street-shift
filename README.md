@@ -72,7 +72,7 @@ The matcher is written twice, in Python and in C++20 with its own Fourier transf
 | `streetshift/` | photos, matching, warning signs, error bars, the earthquake |
 | `eval/` | the scripts that scored each test, and the page builder |
 | `web/` | the page, plain HTML and TypeScript with no libraries |
-| `tests/` | 269 Python tests and 8 for the page |
+| `tests/` | 288 Python tests and 8 for the page |
 
 ## Run it
 
@@ -84,7 +84,7 @@ cd street-shift
 python -m venv .venv
 .venv/Scripts/python -m pip install -e ".[dev]"        # on Mac or Linux: .venv/bin/python
 .venv/Scripts/python -m pytest -q tests/test_slide.py  # small example: moves part of a made-up picture by 4 m and measures it back; ends with "14 passed"
-.venv/Scripts/python -m pytest -q                      # everything: "269 passed"
+.venv/Scripts/python -m pytest -q                      # everything: "288 passed"
 node --test tests/*.test.ts                            # the page: "pass 8"
 .venv/Scripts/python -m streetshift.get "Topanga"      # photos of one test hill, 171 MB on disk
 ```

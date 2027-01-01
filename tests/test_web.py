@@ -1,6 +1,9 @@
 """The photo catalog answers in pages. These replies are made up; nothing here asks the real catalog."""
 
+import io
 import json
+from http.client import IncompleteRead
+from urllib.error import HTTPError, URLError
 
 import numpy as np
 import pytest
@@ -72,3 +75,35 @@ def test_a_failed_second_page_saves_nothing(catalog, tmp_path, monkeypatch):
     pages += [page([photo("one", 2022)], **MORE), page([photo("two", 2022)])]
     assert (load_area(HILL, 2022) == 9).all()
     assert json.loads((tmp_path / "made-up-hill_2022.json").read_text())["files"] == ["one", "two"]
+
+
+@pytest.mark.parametrize("problem, tries", [(HTTPError("", 404, "", None, None), 1), (HTTPError("", 400, "", None, None), 1),
+                                            (HTTPError("", 429, "", None, None), 3), (HTTPError("", 503, "", None, None), 3),
+                                            (URLError("no connection"), 3), (IncompleteRead(b"{"), 3), (b'{"a": ', 3)])
+def test_asks_again_only_when_it_can_help(problem, tries, monkeypatch):
+    asked, waits = [], []
+
+    def urlopen(request, timeout):
+        asked.append(request)
+        reply = problem if len(asked) < 3 else b'{"a": 1}'
+        if isinstance(reply, Exception):
+            raise reply
+        return io.BytesIO(reply)
+
+    monkeypatch.setattr(web.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(web.time, "sleep", waits.append)
+    if tries == 1:
+        with pytest.raises(HTTPError):
+            web.get_json("https://catalog.example/")
+    else:
+        assert web.get_json("https://catalog.example/") == {"a": 1}
+    assert len(asked) == tries and waits == [2, 4][: tries - 1]
+
+
+def test_gives_up_after_the_last_try(monkeypatch):
+    waits = []
+    monkeypatch.setattr(web.urllib.request, "urlopen", lambda request, timeout: io.BytesIO(b"<html>busy"))
+    monkeypatch.setattr(web.time, "sleep", waits.append)
+    with pytest.raises(ValueError):
+        web.get_json("https://catalog.example/")
+    assert waits == [2, 4, 8]

@@ -13,7 +13,7 @@ from shapely.geometry import shape as to_shape
 from urllib.parse import urlencode
 
 from streetshift.areas import Area
-from streetshift.fetch import GDAL, PX, SIDE, area_grid, shape_of, slug
+from streetshift.fetch import GDAL, PX, SIDE, Unusable, area_grid, load, save, shape_of, slug
 from streetshift.web import get_json, search, signed
 
 BUFFER_M = 50
@@ -74,13 +74,15 @@ def heights(epsg: int, x0: float, y1: float, shape=(SIDE, SIDE)) -> np.ndarray:
 def still_ground(area: Area) -> np.ndarray:
     path = MASKS / f"{slug(area)}.npy"
     if path.exists():
-        return np.load(path)
+        return load(path)
     epsg, x0, y1 = area_grid(area)
     shape = shape_of(area)
     high, wide = shape[0] * PX, shape[1] * PX
     slides = landslides(epsg, x0 - BUFFER_M, y1 - high - BUFFER_M, x0 + wide + BUFFER_M, y1 + BUFFER_M)
-    ok = usable(slides, heights(epsg, x0, y1, shape), (x0, y1), shape)
-    MASKS.mkdir(parents=True, exist_ok=True)
-    path.with_suffix(".json").write_text(json.dumps(dict(landslides=len(slides), still=round(float(ok.mean()), 4))))
-    np.save(path, ok)
+    height = heights(epsg, x0, y1, shape)
+    if not np.isfinite(height).any():  # nothing is saved, so the next call asks the catalog again
+        raise Unusable(f"the catalog has no elevations for {area.name}")
+    ok = usable(slides, height, (x0, y1), shape)
+    save(path.with_suffix(".json"), json.dumps(dict(landslides=len(slides), still=round(float(ok.mean()), 4))))
+    save(path, ok)
     return ok

@@ -3,19 +3,23 @@
 import json
 import time
 import urllib.request
+from http.client import HTTPException
+from urllib.error import HTTPError
 
 CATALOG = "https://planetarycomputer.microsoft.com/api"
 
 
 def get_json(url: str, body: dict | None = None, tries: int = 4) -> dict:
+    """Asks again when the connection fails, the reply breaks off or the server is busy, but not when it refuses the request."""
     data = None if body is None else json.dumps(body).encode()
     request = urllib.request.Request(url, data, {"Content-Type": "application/json"})
     for attempt in range(tries):
         try:
             with urllib.request.urlopen(request, timeout=60) as reply:
                 return json.load(reply)
-        except OSError:
-            if attempt == tries - 1:
+        except (OSError, HTTPException, ValueError) as problem:  # ValueError: a reply that isn't whole JSON
+            refused = isinstance(problem, HTTPError) and problem.code < 500 and problem.code not in (408, 429)
+            if refused or attempt == tries - 1:
                 raise
             time.sleep(2 ** (attempt + 1))
 
