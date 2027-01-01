@@ -50,9 +50,10 @@ function mark(m) {
   $("note").textContent = Object.keys(marks).length === pairs.length ? "All done. Copy your answers and save them." : "";
   go(1);
 }
+const presses = (e) => e.target.matches("button:not(#blink)"); // the space bar presses a button reached with Tab
 const flip = (on) => { $("a").src = pairs[at][on ? 1 : 0]; };
-$("T").onclick = () => mark("T"); $("D").onclick = () => mark("D");
-$("back").onclick = () => go(-1); $("next").onclick = () => go(1);
+for (const [id, run] of [["T", () => mark("T")], ["D", () => mark("D")], ["back", () => go(-1)], ["next", () => go(1)]])
+  $(id).onclick = (e) => { run(); if (e.detail) $(id).blur(); }; // after a mouse click, the space bar blinks again
 $("blink").onpointerdown = () => flip(true);
 for (const end of ["onpointerup", "onpointerleave", "onpointercancel"]) $("blink")[end] = () => flip(false);
 $("copy").onclick = async () => {
@@ -61,12 +62,13 @@ $("copy").onclick = async () => {
 };
 addEventListener("keydown", (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === " " && presses(e)) return;
   if (e.key === " ") { e.preventDefault(); flip(true); return; } // also while held, or the page would scroll
   if (e.repeat) return;
   if (e.key === "t" || e.key === "T") mark("T"); else if (e.key === "d" || e.key === "D") mark("D");
   else if (e.key === "ArrowLeft") go(-1); else if (e.key === "ArrowRight") go(1);
 });
-addEventListener("keyup", (e) => { if (e.key === " ") { e.preventDefault(); flip(false); } });
+addEventListener("keyup", (e) => { if (e.key === " ") { if (!presses(e)) e.preventDefault(); flip(false); } });
 show();
 </script>
 </body>
