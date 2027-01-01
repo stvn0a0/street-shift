@@ -104,4 +104,4 @@ The tests use made-up ground, so they need no downloads. The photos, the city's 
 
 ## License
 
-The code is released under the [MIT License](LICENSE). The photos, survey and map data belong to the agencies above and are not covered by it.
+The code is released under the [MIT License](LICENSE). The photos, survey and map data come from the agencies above and are not covered by it.
