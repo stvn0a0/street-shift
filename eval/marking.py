@@ -68,6 +68,8 @@ def same_count(risk: np.ndarray, marks: dict[int, bool]) -> str:
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] != ["build"] and not (len(sys.argv) == 3 and sys.argv[1] == "score"):
+        raise SystemExit(__doc__)
     from eval.set_bars import fitted_rules
     from streetshift.areas import AREAS
     from streetshift.bars import answer

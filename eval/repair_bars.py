@@ -17,6 +17,8 @@ from streetshift.bars import answer, coverage, find_even_scale
 CHOICE = Path("docs/results/bars-repaired.json")
 
 if __name__ == "__main__":
+    if sys.argv[1:] not in (["set"], ["score"]):
+        raise SystemExit(__doc__)
     rules, train = fitted_rules()
     if sys.argv[1] == "set":
         tables = [mixed_table(a.name) for a in USED if a.split != "spare"]

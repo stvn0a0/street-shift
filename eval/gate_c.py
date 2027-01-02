@@ -151,4 +151,6 @@ def main(which: str) -> ResultC:
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] not in (["opened"], ["sealed"], ["again"]):
+        raise SystemExit(__doc__)
     main(sys.argv[1])

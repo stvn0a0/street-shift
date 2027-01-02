@@ -1,5 +1,7 @@
 import json
 import re
+import runpy
+import sys
 
 import numpy as np
 import pytest
@@ -46,9 +48,15 @@ def test_score_reads_pasted_text(tmp_path):
     assert read_answers("1T 1D") == {1: False}  # the last word counts
 
 
-def test_nothing_marked_is_an_error(tmp_path):
+@pytest.mark.filterwarnings("ignore:.*found in sys.modules")
+def test_nothing_given_is_an_error(monkeypatch):
     with pytest.raises(ValueError, match="no answers"):
         score("hello", [])
+    for script in ("marking", "gate_b2", "gate_c", "repair_bars"):
+        for words in ([], ["hello"], ["score"] if script == "marking" else ["new", "old"]):
+            monkeypatch.setattr(sys, "argv", [script, *words])
+            with pytest.raises(SystemExit, match=f"python -m eval.{script} "):  # how to use it, before any work starts
+                runpy.run_module(f"eval.{script}", run_name="__main__")
 
 
 def test_the_rule_gets_the_same_number_of_trusts():

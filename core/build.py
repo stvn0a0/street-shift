@@ -3,6 +3,7 @@
 import ctypes
 import functools
 import hashlib
+import importlib.util
 import os
 import subprocess
 import sys
@@ -32,6 +33,8 @@ def build() -> tuple[Path, Path]:
 
 
 def compile_to(out: Path, extra: list[str]) -> None:
+    if importlib.util.find_spec("ziglang") is None:
+        raise RuntimeError('the C++ compiler is missing. It comes with the dev install: python -m pip install -e ".[dev]"')
     OUT.mkdir(exist_ok=True)
     half_done = out.with_stem(f"{out.stem}-{uuid.uuid4().hex[:8]}")
     cache = {f"ZIG_{k}_CACHE_DIR": str(OUT / "cache") for k in ("GLOBAL", "LOCAL")}

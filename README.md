@@ -76,7 +76,7 @@ The matcher is written twice, in Python and in C++20 with its own Fourier transf
 
 ## Run it
 
-You need Python 3.14 or newer, and Node (26 works, 18 is too old), which the tests use to run the browser version. No graphics card is needed. The C++ compiler comes with the `dev` install, and the first test run compiles the matcher.
+You need Python 3.14 or newer, and Node (22.24 and 26 work, 18 is too old), which the tests use to run the browser version. No graphics card is needed. The C++ compiler comes with the `dev` install, and the first test run compiles the matcher.
 
 ```
 git clone https://github.com/stvn0a0/street-shift.git

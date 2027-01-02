@@ -126,6 +126,8 @@ def report(judged: list[Judged], usuals: list[tuple[TwoWay, float]], hills_neede
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] not in (["old"], ["freeze"], ["new"]):
+        raise SystemExit(__doc__)
     from eval.set_bars import mixed_table
     from streetshift.areas import AREAS, USED
 
